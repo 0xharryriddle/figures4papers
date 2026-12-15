@@ -1,0 +1,79 @@
+{
+  "source": "benchmarks/13_consensus_tradeoff_matrix/diagram.tex",
+  "output_dir": "benchmarks/13_consensus_tradeoff_matrix/output",
+  "compile_ok": true,
+  "pdflatex_rc": 0,
+  "log_audit": {
+    "errors": [],
+    "overfull_hbox": 0,
+    "undefined_refs": 0
+  },
+  "target_width_in": 7.0,
+  "svg_ok": true,
+  "png_ok": true,
+  "gray_png_ok": true,
+  "geometry": {
+    "pages": 1,
+    "width_pt": 569.265,
+    "height_pt": 315.336,
+    "width_in": 7.906,
+    "height_in": 4.38,
+    "width_cm": 20.08,
+    "height_cm": 11.12,
+    "aspect_ratio": 1.805
+  },
+  "text_geometry_audit": {
+    "available": true,
+    "word_count": 133,
+    "overlap_count": 0,
+    "overlaps": [],
+    "margin_clip_count": 0,
+    "margin_clips": []
+  },
+  "pixels": {
+    "png_size_px": [
+      2372,
+      1314
+    ]
+  },
+  "source_audit": {
+    "style": "ieee-tikz-serif",
+    "palette": "nordic-slate",
+    "total_domain_primitives": 19,
+    "unique_primitive_types": 8,
+    "primitive_breakdown": {
+      "\\hrCyclicRing": 1,
+      "\\hrCompareBar": 4,
+      "\\hrGlyphStar": 2,
+      "\\hrGlyphMesh": 1,
+      "\\hrGlyphForkChain": 1,
+      "\\hrGlyphDagMesh": 1,
+      "hrHex": 2,
+      "hrPill": 7
+    },
+    "plain_generic_boxes": 0,
+    "drop_shadow_violations": 0,
+    "long_prose_warnings": [],
+    "min_native_micro_pt": 5.5,
+    "body_native_pt": 8.0
+  },
+  "print_legibility": {
+    "scale_factor_at_target_width": 0.885,
+    "estimated_body_print_pt": 7.08,
+    "estimated_micro_print_pt": 4.87,
+    "body_legibility_ok": true
+  },
+  "gates": {
+    "compile_clean": true,
+    "single_page": true,
+    "no_overfull_hbox": true,
+    "zero_text_overlaps": true,
+    "zero_margin_clips": true,
+    "no_drop_shadows": true,
+    "no_long_prose_boxes": true,
+    "rich_domain_primitives": true,
+    "body_print_legible": true,
+    "color_and_gray_rendered": true
+  },
+  "gates_passed": true
+}

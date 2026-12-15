@@ -1,0 +1,114 @@
+% ==============================================================================
+% hr_ml_ai.tex — ML, LLM Inference, Attention, Memory & Bio Micro-Primitives
+% Requires: hr_tokens.tex
+% ==============================================================================
+
+% Tapered Encoder / Decoder Trapezoid:
+% \hrTrapezoid{x}{y}{w}{hLeft}{hRight}{stroke}{fill}{label}
+\newcommand{\hrTrapezoid}[8]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\yL}{#4/2}
+    \pgfmathsetmacro{\yR}{#5/2}
+    \draw[#6, fill=#7, line width=0.65pt, line join=round]
+      (0,-\yL) -- (#3,-\yR) -- (#3,\yR) -- (0,\yL) -- cycle;
+    \node[font=\scriptsize\bfseries, text=#6, align=center] at (#3/2, 0) {#8};
+  \end{scope}
+}
+
+% Lower-Triangular Causal Self-Attention Grid (n x n):
+% \hrCausalGrid{x}{y}{n}{cellSz}{stroke}{fill}
+\newcommand{\hrCausalGrid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\W}{#3*#4}
+    \fill[hrSlateFill!50] (0,0) rectangle (\W,\W);
+    \foreach \r in {1,...,#3}{
+      \foreach \c in {1,...,#3}{
+        \pgfmathsetmacro{\cx}{(\c-1)*#4}
+        \pgfmathsetmacro{\ry}{(#3-\r)*#4}
+        \ifnum\c<\r
+          \fill[#6!70] (\cx,\ry) rectangle (\cx+#4, \ry+#4);
+        \fi
+        \ifnum\c=\r
+          \fill[#5!65] (\cx,\ry) rectangle (\cx+#4, \ry+#4);
+        \fi
+      }
+    }
+    \foreach \k in {0,...,#3}{
+      \draw[#5!65, line width=0.32pt] (\k*#4,0) -- (\k*#4,\W) (0,\k*#4) -- (\W,\k*#4);
+    }
+    \draw[#5, line width=0.65pt] (0,0) rectangle (\W,\W);
+  \end{scope}
+}
+
+% Miniature Histogram with Dashed Threshold Ceiling (RLP depth, Top-p, SLO):
+% \hrMiniHist{x}{y}{w}{h}{barColor}{threshFrac}{barHeightsList}
+% barHeightsList: comma-separated fractions in (0..1), e.g., {0.25,0.45,0.85,0.62,0.35,0.20}
+\newcommand{\hrMiniHist}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[hrInk, line width=0.55pt] (0,0) -- (#3,0);
+    \draw[hrInk, line width=0.55pt] (0,0) -- (0,#4);
+    \foreach \bh [count=\i] in {#7}{
+      \pgfmathsetmacro{\bx}{0.06*#3 + (\i-1)*0.145*#3}
+      \pgfmathsetmacro{\bw}{0.105*#3}
+      \draw[#5, fill=#5!45!white, line width=0.45pt] (\bx, 0) rectangle (\bx+\bw, \bh*#4);
+    }
+    \draw[hrRed, densely dashed, line width=0.65pt] (-0.04, #6*#4) -- (#3+0.06, #6*#4);
+  \end{scope}
+}
+
+% Softmax / Top-p Nucleus Probability Curve with Cutoff Line:
+% \hrTopPPlot{x}{y}{w}{h}{stroke}{fill}{cutXFrac}
+\newcommand{\hrTopPPlot}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    % Shaded nucleus region [0 .. cutXFrac]
+    \fill[#6] (0.04*#3, 0)
+      -- (0.04*#3, 0.88*#4)
+      .. controls (0.20*#3, 0.82*#4) and (0.34*#3, 0.48*#4) .. (#7*#3, 0.30*#4)
+      -- (#7*#3, 0) -- cycle;
+    % Full descending probability curve
+    \draw[#5, line width=0.85pt]
+      (0.04*#3, 0.88*#4)
+      .. controls (0.22*#3, 0.80*#4) and (0.38*#3, 0.42*#4) .. (#7*#3, 0.30*#4)
+      .. controls (0.72*#3, 0.16*#4) and (0.86*#3, 0.08*#4) .. (0.96*#3, 0.05*#4);
+    % Axes
+    \draw[hrInk, line width=0.55pt] (0,#4) -- (0,0) -- (#3,0);
+    % Top-p cutoff line
+    \draw[hrRed, densely dashed, line width=0.65pt] (#7*#3, -0.04) -- (#7*#3, 0.92*#4);
+  \end{scope}
+}
+
+% Mini 3-Layer MLP / Neural Network Mesh:
+% \hrMiniMlp{x}{y}{w}{h}{stroke}{fill}
+\newcommand{\hrMiniMlp}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \foreach \ya in {0.15, 0.50, 0.85}{
+      \foreach \yb in {0.05, 0.35, 0.65, 0.95}{
+        \draw[#5!55, line width=0.35pt] (0,\ya*#4) -- (0.5*#3,\yb*#4);
+      }
+    }
+    \foreach \yb in {0.05, 0.35, 0.65, 0.95}{
+      \foreach \yc in {0.25, 0.75}{
+        \draw[#5!55, line width=0.35pt] (0.5*#3,\yb*#4) -- (#3,\yc*#4);
+      }
+    }
+    \foreach \ya in {0.15, 0.50, 0.85}{
+      \draw[#5, fill=#6, line width=0.55pt] (0,\ya*#4) circle (0.055);
+    }
+    \foreach \yb in {0.05, 0.35, 0.65, 0.95}{
+      \draw[#5, fill=#6, line width=0.55pt] (0.5*#3,\yb*#4) circle (0.055);
+    }
+    \foreach \yc in {0.25, 0.75}{
+      \draw[#5, fill=#6, line width=0.55pt] (#3,\yc*#4) circle (0.055);
+    }
+  \end{scope}
+}
+
+% Single Physical KV Cache Page Block (with internal token-slot ticks):
+% \hrKvPage{x}{y}{w}{h}{stroke}{fill}{lbl}
+\newcommand{\hrKvPage}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[#5, fill=#6, line width=0.6pt, rounded corners=0.6pt] (0,0) rectangle (#3,#4);
+    \draw[#5!55, line width=0.35pt] (0.25*#3,0) -- (0.25*#3,#4) (0.50*#3,0) -- (0.50*#3,#4) (0.75*#3,0) -- (0.75*#3,#4);
+    \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries, text=#5] at (0.5*#3, 0.5*#4) {#7};
+  \end{scope}
+}

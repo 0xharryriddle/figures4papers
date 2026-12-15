@@ -1,0 +1,150 @@
+% ==============================================================================
+% hr_styles.tex — 5 Authentic Human-Researcher Paper Styles (100% Pure White!)
+% Zero Canva cards, zero dark decks, zero KPI sidebars, zero themed backgrounds.
+% Every style mirrors a real top-venue academic illustration tradition:
+%
+%   Style 1: ieee-tikz-serif        (Times + colored hairlines — S&P / CCS / OSDI)
+%   Style 2: ml-illustrator-sans    (Helvetica + crisp BLACK 0.9pt outlines +
+%                                    organic olive/sky/butter/lilac fills +
+%                                    wide outlined block-arrows — Nature MI / NeurIPS)
+%   Style 3: monograph-pure-ink     (Pure white + Palatino + 95% black ink +
+%                                    hatching + 1 vermilion accent — STOC / TAOCP)
+%   Style 4: minimal-gray-spotlight (Pure white + 80% neutral grayscale +
+%                                    1 crisp royal-blue focus spotlight — Ipe / Keynote)
+%   Style 5: control-vlsi-schematic (Pure white + classic EE/Control black ink:
+%                                    quadrant summing junctions, clock latches,
+%                                    bus slashes /n, waveforms — ISCA / IEEE TAC)
+% ==============================================================================
+
+% --- STYLE 2: ML-ILLUSTRATOR-SANS (Real Nature MI / NeurIPS Illustrator DNA) ---
+\definecolor{ilBlack}{HTML}{1A1A1A}
+\definecolor{ilOlive}{HTML}{D8E7CB}
+\definecolor{ilOliveTxt}{HTML}{4A6B2C}
+\definecolor{ilSky}{HTML}{CBE2F6}
+\definecolor{ilSkyTxt}{HTML}{1E568E}
+\definecolor{ilButter}{HTML}{FAF0C8}
+\definecolor{ilButterTxt}{HTML}{8A6614}
+\definecolor{ilLilac}{HTML}{E5D8EE}
+\definecolor{ilLilacTxt}{HTML}{5E3A7A}
+\definecolor{ilRose}{HTML}{F6D6D2}
+\definecolor{ilRoseTxt}{HTML}{9E2A2B}
+\definecolor{ilGray}{HTML}{595959}
+
+% Wide Outlined Block-Arrow (signature human Illustrator schematic arrow!):
+% \ilBlockArrow{x1}{y1}{x2}{y2}{fillColor} (horizontal left->right)
+\newcommand{\ilBlockArrowH}[5]{%
+  \pgfmathsetmacro{\dx}{#3-#1}
+  \pgfmathsetmacro{\hd}{min(0.24, 0.42*\dx)}
+  \pgfmathsetmacro{\sh}{0.075}
+  \pgfmathsetmacro{\hh}{0.165}
+  \draw[ilBlack, fill=#5, line width=0.65pt, line join=miter]
+    (#1, #2-\sh) -- (#3-\hd, #2-\sh) -- (#3-\hd, #2-\hh) -- (#3, #2) --
+    (#3-\hd, #2+\hh) -- (#3-\hd, #2+\sh) -- (#1, #2+\sh) -- cycle;
+}
+% Vertical Wide Outlined Block-Arrow (top->down): \ilBlockArrowV{x}{yTop}{yBot}{fillColor}
+\newcommand{\ilBlockArrowV}[4]{%
+  \pgfmathsetmacro{\dy}{#2-#3}
+  \pgfmathsetmacro{\hd}{min(0.22, 0.42*\dy)}
+  \pgfmathsetmacro{\sh}{0.072}
+  \pgfmathsetmacro{\hh}{0.155}
+  \draw[ilBlack, fill=#4, line width=0.65pt, line join=miter]
+    (#1-\sh, #2) -- (#1-\sh, #3+\hd) -- (#1-\hh, #3+\hd) -- (#1, #3) --
+    (#1+\hh, #3+\hd) -- (#1+\sh, #3+\hd) -- (#1+\sh, #2) -- cycle;
+}
+
+% Tapered Black-Outlined Encoder/Decoder Trapezoid (Illustrator style!):
+% \ilTrapezoid{x}{y}{w}{hL}{hR}{fill}{label}
+\newcommand{\ilTrapezoid}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\yL}{#4/2}
+    \pgfmathsetmacro{\yR}{#5/2}
+    \draw[ilBlack, fill=#6, line width=0.85pt, line join=round]
+      (0,-\yL) -- (#3,-\yR) -- (#3,\yR) -- (0,\yL) -- cycle;
+    \node[font=\footnotesize, text=ilBlack, align=center] at (#3/2, 0) {#7};
+  \end{scope}
+}
+
+% --- STYLE 3: MONOGRAPH-PURE-INK (Pure White Paper + Black Ink + 1 Accent) ---
+\definecolor{moInk}{HTML}{141414}
+\definecolor{moMid}{HTML}{525252}
+\definecolor{moRule}{HTML}{A3A3A3}
+\definecolor{moTint}{HTML}{F2F2F2}
+\definecolor{moAccent}{HTML}{A61C1C}
+\definecolor{moAccentTint}{HTML}{F9E8E8}
+
+% Architectural Dimension Line on Pure White: \moDimH{x1}{x2}{y}{label}
+\newcommand{\moDimH}[4]{%
+  \draw[moMid, line width=0.45pt] (#1,#3-0.11) -- (#1,#3+0.11) (#2,#3-0.11) -- (#2,#3+0.11);
+  \draw[<->, moMid, line width=0.45pt] (#1,#3) -- (#2,#3);
+  \pgfmathsetmacro{\xm}{(#1+#2)/2}
+  \node[font=\scriptsize\itshape, text=moInk, fill=white, inner xsep=3pt] at (\xm,#3) {#4};
+}
+
+% Pure-White Leader-Line Marginalia: \moLeader{xPt}{yPt}{xElb}{yElb}{align}{text}
+\newcommand{\moLeader}[6]{%
+  \fill[moAccent] (#1,#2) circle (0.045);
+  \draw[moMid, line width=0.45pt] (#1,#2) -- (#3,#4);
+  \node[font=\scriptsize\itshape, text=moInk, anchor=#5, align=left, inner sep=2pt] at (#3,#4) {#6};
+}
+
+% --- STYLE 4: MINIMAL-GRAY-SPOTLIGHT (Ipe / Keynote 80% Grayscale + 1 Focus Hue) ---
+\definecolor{mgInk}{HTML}{1F2937}
+\definecolor{mgGray}{HTML}{6B7280}
+\definecolor{mgLight}{HTML}{F3F4F6}
+\definecolor{mgMid}{HTML}{E5E7EB}
+\definecolor{mgLine}{HTML}{9CA3AF}
+\definecolor{mgSpot}{HTML}{1D4ED8}
+\definecolor{mgSpotFill}{HTML}{DBEAFE}
+\definecolor{mgSpotPale}{HTML}{EFF6FF}
+\definecolor{mgWarn}{HTML}{B91C1C}
+
+% Clean Wireframe 2.5D Isometric Tensor Slab (Zero glossy cartoon look!):
+% \mgIsoTensor{x}{y}{w}{h}{depth}{stroke}{fill}
+\newcommand{\mgIsoTensor}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\dx}{0.48*#5}
+    \pgfmathsetmacro{\dy}{0.34*#5}
+    \fill[#7] (0,0) rectangle (#3,#4);
+    \fill[#7!55!white] (0,#4) -- (\dx,#4+\dy) -- (#3+\dx,#4+\dy) -- (#3,#4) -- cycle;
+    \fill[#7!82!#6] (#3,0) -- (#3+\dx,\dy) -- (#3+\dx,#4+\dy) -- (#3,#4) -- cycle;
+    \draw[#6, line width=0.65pt, line join=round]
+      (0,0) rectangle (#3,#4)
+      (0,#4) -- (\dx,#4+\dy) -- (#3+\dx,#4+\dy) -- (#3,#4)
+      (#3,0) -- (#3+\dx,\dy) -- (#3+\dx,#4+\dy);
+  \end{scope}
+}
+
+% Subtle Grayscale Projection Cone: \mgCone{x1}{y1a}{y1b}{x2}{y2a}{y2b}{color}
+\newcommand{\mgCone}[7]{%
+  \fill[#7, fill opacity=0.09] (#1,#2) -- (#4,#5) -- (#4,#6) -- (#1,#3) -- cycle;
+  \draw[#7!65, densely dashed, line width=0.45pt] (#1,#2) -- (#4,#5) (#1,#3) -- (#4,#6);
+}
+
+% --- STYLE 5: CONTROL-VLSI-SCHEMATIC (Pure Black IEEE Control / Signal / Hardware) ---
+% Classic Quadrant Summing Junction: \cvSum{name}{x}{y}{topSign}{botSign}
+\newcommand{\cvSum}[5]{%
+  \node[circle, draw=moInk, fill=white, line width=0.75pt, minimum size=0.52cm, inner sep=0pt] (#1) at (#2,#3) {};
+  \draw[moInk, line width=0.45pt] (#2-0.18,#3-0.18) -- (#2+0.18,#3+0.18) (#2-0.18,#3+0.18) -- (#2+0.18,#3-0.18);
+  \node[font=\fontsize{5.5}{6}\selectfont\bfseries, text=moInk] at (#2-0.15,#3) {#4};
+  \node[font=\fontsize{5.5}{6}\selectfont\bfseries, text=moInk] at (#2,#3-0.15) {#5};
+}
+
+% Unit-Delay Register / Flip-Flop Block with Clock Triangle: \cvDelay{name}{x}{y}{label}
+\newcommand{\cvDelay}[4]{%
+  \node[rectangle, draw=moInk, fill=moTint, line width=0.8pt, minimum width=0.92cm, minimum height=0.86cm, font=\footnotesize\bfseries, text=moInk] (#1) at (#2,#3) {#4};
+  \draw[moInk, line width=0.6pt] (#2-0.14,#3-0.43) -- (#2,#3-0.28) -- (#2+0.14,#3-0.43);
+}
+
+% Signal Bus Width Slash Tick: \cvBusTick{x}{y}{widthLabel}
+\newcommand{\cvBusTick}[3]{%
+  \draw[moInk, line width=0.65pt] (#1-0.08,#2-0.12) -- (#1+0.08,#2+0.12);
+  \node[font=\fontsize{5.8}{6.4}\selectfont, text=moMid, anchor=south] at (#1+0.02,#2+0.13) {#3};
+}
+
+% Hardware Multiplexer (MUX) Trapezoid: \cvMux{name}{x}{y}{w}{h}{label}
+\newcommand{\cvMux}[6]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[moInk, fill=white, line width=0.75pt] (-#4/2,-#5/2) -- (#4/2,-#5/3) -- (#4/2,#5/3) -- (-#4/2,#5/2) -- cycle;
+    \node[font=\fontsize{6}{6.6}\selectfont\bfseries, text=moInk] (#1) at (0,0) {#6};
+  \end{scope}
+}

@@ -1,0 +1,126 @@
+% ==============================================================================
+% hr_topologies.tex — Non-Linear Structural Topology & Advanced Micro-Primitives
+% Supports Archetypes 3-8: Split-Contrast, Multi-Party Swimlanes, Radial Hub,
+% Stratified Privilege Stack, Dual-Track Horizon, and 2D Geometric State Spaces.
+% Requires: hr_tokens.tex
+% ==============================================================================
+
+% --- 1. Split-Screen Contrast Helpers (Archetype 3) ---
+% \hrContrastHeader{xL}{xR}{y}{title}{stroke}{fill}
+\newcommand{\hrContrastHeader}[6]{%
+  \pgfmathsetmacro{\xm}{(#1+#2)/2}
+  \draw[#5, fill=#6, line width=0.65pt, rounded corners=2pt] (#1,#3-0.28) rectangle (#2,#3+0.28);
+  \node[font=\footnotesize\bfseries, text=#5] at (\xm, #3) {#4};
+}
+
+% --- 2. Multi-Party Swimlane Lifeline Helpers (Archetype 4) ---
+% \hrLifeline{x}{yTop}{yBot}{label}{stroke}{fill}
+\newcommand{\hrLifeline}[6]{%
+  \draw[#5, densely dashed, line width=0.65pt] (#1, #2-0.42) -- (#1, #3);
+  \node[rectangle, draw=#5, fill=#6, line width=0.7pt, rounded corners=2pt,
+        minimum width=2.2cm, minimum height=0.52cm, font=\footnotesize\bfseries, text=#5]
+        at (#1, #2) {#4};
+}
+
+% Round / Phase Bracket on Left Margin of Sequence Diagram:
+% \hrRoundBracket{x}{yTop}{yBot}{label}{color}
+\newcommand{\hrRoundBracket}[5]{%
+  \pgfmathsetmacro{\ym}{(#2+#3)/2}
+  \draw[#5, line width=0.7pt] (#1+0.14,#2) -- (#1,#2) -- (#1,#3) -- (#1+0.14,#3);
+  \node[rotate=90, font=\scriptsize\bfseries, text=#5, anchor=south] at (#1-0.06, \ym) {#4};
+}
+
+% --- 3. Stratified Privilege Stack Helpers (Archetype 6) ---
+% \hrStratumBand{xL}{xR}{yBot}{yTop}{label}{sublabel}{stroke}{fill}
+\newcommand{\hrStratumBand}[8]{%
+  \pgfmathsetmacro{\ym}{(#3+#4)/2}
+  % Soft left-edge tint strip + subtle full-width horizontal boundary
+  \fill[#8!45!white] (#1,#3) rectangle (#2,#4);
+  \draw[#7, fill=#8, line width=0.65pt] (#1,#3) rectangle (#1+2.15,#4);
+  \draw[#7!70, line width=0.55pt] (#1,#3) -- (#2,#3) (#1,#4) -- (#2,#4);
+  \node[font=\footnotesize\bfseries, text=#7, align=center] at (#1+1.075, \ym+0.16) {#5};
+  \node[font=\fontsize{6.2}{7}\selectfont, text=hrSlate, align=center] at (#1+1.075, \ym-0.24) {#6};
+}
+
+% --- 4. Radial Control-Loop Icon (Observe -> Diff -> Actuate) (Archetype 5) ---
+% \hrReconcileLoop{x}{y}{radius}{color}
+\newcommand{\hrReconcileLoop}[4]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[-{Stealth[length=3.2pt,width=2.3pt]}, #4, line width=0.75pt] (15:#3) arc (15:115:#3);
+    \draw[-{Stealth[length=3.2pt,width=2.3pt]}, #4, line width=0.75pt] (135:#3) arc (135:235:#3);
+    \draw[-{Stealth[length=3.2pt,width=2.3pt]}, #4, line width=0.75pt] (255:#3) arc (255:355:#3);
+  \end{scope}
+}
+
+% --- 5. Multi-Layer HNSW Proximity Graph Micro-Primitive (Archetype 7) ---
+% \hrHnswGraph{x}{y}{w}{h}{color}{fill}
+\newcommand{\hrHnswGraph}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    % 3 stacked perspective planes (L2 sparse -> L1 medium -> L0 dense)
+    \foreach \lvl/\yy in {0/0, 1/0.46, 2/0.92}{
+      \draw[hrGrayLight, fill=white, line width=0.45pt]
+        (0,\yy) -- (#3,\yy) -- (#3+0.26,\yy+0.28) -- (0.26,\yy+0.28) -- cycle;
+    }
+    % L2 (top sparse): 2 nodes
+    \draw[#5, line width=0.7pt] (0.35,1.06) -- (1.65,1.08);
+    \filldraw[draw=#5, fill=#6, line width=0.55pt] (0.35,1.06) circle (0.055) (1.65,1.08) circle (0.055);
+    % L1 (middle): 4 nodes
+    \draw[hrGray, line width=0.45pt] (0.35,0.60) -- (0.95,0.66) -- (1.65,0.62) -- (1.28,0.52) -- (0.35,0.60);
+    \draw[#5, line width=0.75pt] (0.95,0.66) -- (1.65,0.62);
+    \foreach \px/\py in {0.35/0.60, 0.95/0.66, 1.65/0.62, 1.28/0.52}{
+      \filldraw[draw=#5, fill=white, line width=0.5pt] (\px,\py) circle (0.048);
+    }
+    % L0 (bottom dense): 6 nodes + search target
+    \draw[hrGray, line width=0.4pt]
+      (0.28,0.12) -- (0.68,0.20) -- (1.10,0.10) -- (1.52,0.22) -- (1.88,0.14)
+      (0.68,0.20) -- (1.28,0.22) -- (1.88,0.14) (0.28,0.12) -- (1.10,0.10);
+    \draw[#5, line width=0.8pt] (1.65,0.62) -- (1.52,0.22) -- (1.88,0.14);
+    \foreach \px/\py in {0.28/0.12, 0.68/0.20, 1.10/0.10, 1.28/0.22, 1.52/0.22}{
+      \filldraw[draw=hrSlate, fill=white, line width=0.45pt] (\px,\py) circle (0.042);
+    }
+    \filldraw[draw=#5, fill=#5, line width=0.6pt] (1.88,0.14) circle (0.055);
+    % Vertical layer descent dashed links
+    \draw[#5, densely dashed, line width=0.55pt] (0.35,1.00) -- (0.35,0.66);
+    \draw[#5, densely dashed, line width=0.55pt] (1.65,1.02) -- (1.65,0.68);
+  \end{scope}
+}
+
+% --- 6. Control-Flow Graph (CFG) DAG Micro-Primitive (for Verifiers/Compilers) ---
+% \hrCfgDag{x}{y}{scale}{stroke}{fill}
+\newcommand{\hrCfgDag}[5]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \node[rectangle, draw=#4, fill=#5, line width=0.55pt, minimum width=0.42cm, minimum height=0.22cm, inner sep=0pt] (b0) at (0, 0.95) {};
+    \node[rectangle, draw=#4, fill=white, line width=0.55pt, minimum width=0.36cm, minimum height=0.22cm, inner sep=0pt] (b1) at (-0.42, 0.45) {};
+    \node[rectangle, draw=#4, fill=white, line width=0.55pt, minimum width=0.36cm, minimum height=0.22cm, inner sep=0pt] (b2) at (0.42, 0.45) {};
+    \node[rectangle, draw=#4, fill=#5, line width=0.55pt, minimum width=0.42cm, minimum height=0.22cm, inner sep=0pt] (b3) at (0, -0.05) {};
+    \draw[-{Stealth[length=2.8pt,width=2pt]}, #4, line width=0.55pt] (b0.south) -- (b1.north);
+    \draw[-{Stealth[length=2.8pt,width=2pt]}, #4, line width=0.55pt] (b0.south) -- (b2.north);
+    \draw[-{Stealth[length=2.8pt,width=2pt]}, #4, line width=0.55pt] (b1.south) -- (b3.north);
+    \draw[-{Stealth[length=2.8pt,width=2pt]}, #4, line width=0.55pt] (b2.south) -- (b3.north);
+    % Back-edge cycle (crossed out in crimson!)
+    \draw[-{Stealth[length=2.6pt,width=1.8pt]}, hrRed, densely dashed, line width=0.55pt]
+      (b2.east) to[bend right=55] (b0.east);
+  \end{scope}
+}
+
+% --- 7. Memory / IO Bar Comparison Mini-Chart (inline micro-quant visual) ---
+% \hrCompareBar{x}{y}{w}{h}{label}{valFrac}{stroke}{fill}{valText}
+\newcommand{\hrCompareBar}[9]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[hrDivider, fill=hrSlateFill!45, line width=0.4pt] (0,0) rectangle (#3,#4);
+    \draw[#7, fill=#8, line width=0.55pt] (0,0) rectangle (#6*#3,#4);
+    \node[hrSub, text=hrInk, anchor=east] at (-0.08, 0.5*#4) {#5};
+    \node[hrSub, text=#7, font=\scriptsize\bfseries, anchor=west] at (#3+0.08, 0.5*#4) {#9};
+  \end{scope}
+}
+
+% --- 8. Ranked Retrieval Bar List (for RRF / Reranking) ---
+% \hrRankBars{x}{y}{w}{h}{stroke}{fill}
+\newcommand{\hrRankBars}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \foreach \i/\frac in {0/0.92, 1/0.74, 2/0.58, 3/0.35}{
+      \pgfmathsetmacro{\yy}{-\i*0.24}
+      \draw[#5, fill=#6, line width=0.5pt] (0,\yy) rectangle (\frac*#3, \yy-#4);
+    }
+  \end{scope}
+}

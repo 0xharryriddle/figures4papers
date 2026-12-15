@@ -1,0 +1,147 @@
+% ==============================================================================
+% Benchmark 05: Standard Attention vs. FlashAttention (IO-Aware SRAM Tiling)
+% Reference: Dao et al. (NeurIPS 2022 / ICLR 2024)
+% Archetype C: Split-Screen Contrast / Bottleneck vs. Breakthrough (~7.0 in)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_ml_ai.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- Top Contrast Panel Headers (y = 10.65) ---
+  \hrContrastHeader{0.1}{9.45}{10.65}{(a) Standard Attention — HBM Memory Wall}{hrRed}{hrRedPale}
+  \hrContrastHeader{10.95}{20.3}{10.65}{(b) FlashAttention — IO-Aware SRAM Tiling}{hrTeal}{hrTealPale}
+
+  % --- Central Vertical Contrast Spine (x = 10.20) ---
+  \draw[hrDivider, densely dashed, line width=0.75pt] (10.20, 0.25) -- (10.20, 10.95);
+  \node[circle, draw=hrInk, fill=white, line width=0.8pt, minimum size=0.72cm,
+        font=\footnotesize\bfseries, text=hrInk] at (10.20, 6.25) {vs.};
+
+  % ============================================================================
+  % SHARED HORIZONTAL HARDWARE MEMORY HIERARCHY BANDS (left & right mirrored!)
+  % HBM Tier: y = 6.75 .. 10.05  |  SRAM Tier: y = 2.55 .. 5.65
+  % ============================================================================
+  % Left Panel HBM & SRAM
+  \draw[hrSlate!60, fill=hrSlateFill!55, line width=0.55pt, rounded corners=2pt] (0.10, 6.80) rectangle (9.45, 10.02);
+  \node[font=\footnotesize\bfseries, text=hrSlate, anchor=north west] at (0.25, 9.92) {GPU HBM \normalfont\scriptsize(80\,GB, 1.5\,TB/s — slow)};
+
+  \draw[hrRed!55, fill=hrRedPale!35, line width=0.55pt, rounded corners=2pt] (0.10, 2.55) rectangle (9.45, 5.45);
+  \node[font=\footnotesize\bfseries, text=hrRed, anchor=south west] at (0.25, 2.66) {On-Chip SRAM \normalfont\scriptsize(20\,MB, 19\,TB/s — 3 unfused kernels)};
+
+  % Right Panel HBM & SRAM
+  \draw[hrSlate!60, fill=hrSlateFill!55, line width=0.55pt, rounded corners=2pt] (10.95, 6.80) rectangle (20.30, 10.02);
+  \node[font=\footnotesize\bfseries, text=hrSlate, anchor=north west] at (11.10, 9.92) {GPU HBM \normalfont\scriptsize(tiled $Q_i, K_j, V_j$ — no $N{\times}N$ stored!)};
+
+  \draw[hrTeal!70, fill=hrTealPale!45, line width=0.65pt, rounded corners=2pt] (10.95, 2.55) rectangle (20.30, 5.45);
+  \node[font=\footnotesize\bfseries, text=hrTeal, anchor=north west] at (11.10, 5.35) {On-Chip SRAM \normalfont\scriptsize(1 fused IO-aware kernel)};
+
+  % ============================================================================
+  % LEFT PANEL CONTENT: STANDARD ATTENTION (x = 0.1 .. 9.45)
+  % ============================================================================
+  % HBM Matrices: Q, K, V (left), Giant S (N x N), Giant P (N x N), O (right)
+  \hrMatrixGrid{0.42}{7.48}{2}{5}{0.26}{hrSlate}{hrSlateFill}{1/1,2/2,1/3,2/4,1/5,2/1,1/2,2/3,1/4,2/5}
+  \node[hrSub, text=hrInk, anchor=north] at (0.68, 7.42) {$Q,K$};
+
+  % Materialized N x N S matrix in HBM (red alarm!)
+  \hrMatrixGrid{2.32}{7.28}{5}{5}{0.32}{hrRed}{hrRedFill}{1/1,2/1,3/1,4/1,5/1,1/2,2/2,3/2,4/2,5/2,1/3,2/3,3/3,4/3,5/3,1/4,2/4,3/4,4/4,5/4,1/5,2/5,3/5,4/5,5/5}
+  \node[font=\scriptsize\bfseries, text=hrRed] at (3.12, 8.08) {$S = QK^\top$};
+  \node[hrRejLbl, anchor=north] at (3.12, 7.22) {$N{\times}N$ in HBM!};
+
+  % Materialized N x N P matrix in HBM (red alarm!)
+  \hrCausalGrid{5.15}{7.28}{5}{0.32}{hrRed}{hrRedFill}
+  \node[font=\scriptsize\bfseries, text=hrRed, fill=white, inner sep=1pt] at (5.95, 8.08) {$P$};
+  \node[hrRejLbl, anchor=north] at (5.95, 7.22) {$N{\times}N$ in HBM!};
+
+  % V & Output O
+  \hrMatrixGrid{8.05}{7.48}{2}{5}{0.26}{hrSlate}{hrSlateFill}{1/1,2/3,1/4,2/2,1/5,2/5}
+  \node[hrSub, text=hrInk, anchor=north] at (8.31, 7.42) {$V,\,O$};
+
+  % 3 Unfused Kernels in SRAM
+  \node[hrCell, draw=hrSlate, fill=white, minimum width=1.95cm, minimum height=0.85cm, align=center] (k1) at (1.85, 3.82) {\textbf{Kernel 1}\\\scriptsize$S{=}QK^\top$};
+  \node[hrCell, draw=hrRed, fill=hrRedFill!55, text=hrRed, minimum width=2.05cm, minimum height=0.85cm, align=center] (k2) at (4.72, 3.82) {\textbf{Kernel 2}\\\scriptsize$\text{softmax}(S)$};
+  \node[hrCell, draw=hrSlate, fill=white, minimum width=1.95cm, minimum height=0.85cm, align=center] (k3) at (7.60, 3.82) {\textbf{Kernel 3}\\\scriptsize$O{=}PV$};
+
+  % Heavy HBM <-> SRAM Round-Trip Bottleneck Arrows (6 crossings!)
+  \draw[hrFlow] (0.95, 6.80) -- (1.45, 4.30) node[midway, left, hrSub] {R};
+  \draw[hrFlowRed, line width=1.05pt] (2.25, 4.30) -- (2.82, 6.80) node[midway, left, hrRejLbl] {W $N^2$};
+  \draw[hrFlowRed, line width=1.05pt] (3.45, 6.80) -- (4.22, 4.30) node[midway, right, hrRejLbl] {R $N^2$};
+  \draw[hrFlowRed, line width=1.05pt] (5.15, 4.30) -- (5.68, 6.80) node[midway, left, hrRejLbl] {W $N^2$};
+  \draw[hrFlowRed, line width=1.05pt] (6.32, 6.80) -- (7.15, 4.30) node[midway, right, hrRejLbl] {R $N^2$};
+  \draw[hrFlow] (8.05, 4.30) -- (8.30, 6.80) node[midway, right, hrSub] {W};
+
+  % Bottleneck banner in middle gap
+  \node[hrRejLbl, fill=hrRedPale, draw=hrRed, rounded corners=1.5pt, inner xsep=4pt, inner ysep=1.5pt]
+    at (4.72, 6.12) {\hrCross\ 3 HBM round-trips — memory-bandwidth bound};
+
+  % Bottom Left: Quantitative Memory & IO Bar
+  \hrCompareBar{1.85}{1.52}{5.15}{0.36}{HBM R/W}{0.96}{hrRed}{hrRedFill}{$O(Nd + N^2)$}
+  \hrCompareBar{1.85}{0.92}{5.15}{0.36}{Peak Mem}{0.92}{hrRed}{hrRedFill}{$O(N^2)$ — OOM}
+  \node[hrRejLbl, anchor=west] at (0.25, 0.35) {\hrCross\ quadratic HBM traffic dominates runtime at $N \ge 4\text{k}$};
+
+  % ============================================================================
+  % RIGHT PANEL CONTENT: FLASHATTENTION (x = 10.95 .. 20.30)
+  % ============================================================================
+  % Tiled Q, K, V blocks in HBM (active tiles highlighted!)
+  \node[hrSub, text=hrBlue, anchor=south] at (12.15, 9.18) {outer tiles $Q_i$};
+  \foreach \r/\fl in {0/hrSlateFill, 1/hrBlueFill, 2/hrSlateFill, 3/hrSlateFill}{
+    \draw[hrBlue, fill=\fl, line width=0.55pt] (11.45, 7.40+\r*0.42) rectangle (12.85, 7.78+\r*0.42);
+  }
+  \node[font=\scriptsize\bfseries, text=hrBlue] at (12.15, 8.01) {$Q_i$};
+
+  \node[hrSub, text=hrTeal, anchor=south] at (14.42, 9.18) {inner tiles $K_j, V_j$};
+  \foreach \r/\fl in {0/hrSlateFill, 1/hrSlateFill, 2/hrTealFill, 3/hrSlateFill}{
+    \draw[hrTeal, fill=\fl, line width=0.55pt] (13.65, 7.40+\r*0.42) rectangle (15.18, 7.78+\r*0.42);
+  }
+  \node[font=\scriptsize\bfseries, text=hrTeal] at (14.42, 8.43) {$K_j, V_j$};
+
+  % No N x N badge in empty middle HBM space!
+  \node[hrPillGreen, font=\scriptsize\bfseries, align=center] at (16.85, 8.28) {\hrCheck\ Zero $N{\times}N$\\in HBM};
+
+  % Final output O_i tiles in HBM (right)
+  \node[hrSub, text=hrGreen, anchor=south] at (19.25, 9.18) {output $O_i$};
+  \foreach \r/\fl in {0/hrSlateFill, 1/hrGreenFill, 2/hrSlateFill, 3/hrSlateFill}{
+    \draw[hrGreen, fill=\fl, line width=0.55pt] (18.55, 7.40+\r*0.42) rectangle (19.95, 7.78+\r*0.42);
+  }
+  \node[font=\scriptsize\bfseries, text=hrGreen] at (19.25, 8.01) {$O_i$};
+
+  % Single Fused SRAM Kernel micro-visualizations (zero text/loop crossings!)
+  % Step 1: Small block tile S_ij = Q_i K_j^T in SRAM
+  \hrCausalGrid{11.55}{3.48}{4}{0.28}{hrTeal}{hrTealFill}
+  \node[hrSub, text=hrTeal, anchor=east] at (11.48, 4.04) {$S_{ij}$};
+  \node[hrSub, text=hrTeal, anchor=north west] at (11.12, 3.00) {$B_r{\times}B_c$};
+
+  % Step 2: Online Softmax running-stats strip [m_i | l_i | O_i]
+  \node[hrSub, text=hrAmber, anchor=south] at (15.48, 4.68) {online softmax: rescale $e^{m_i - m_i^{\mathrm{new}}} O_i + \tilde{P}_{ij} V_j$};
+  \node[hrCell, draw=hrAmber, fill=hrAmberFill, text=hrAmber, minimum width=0.95cm] (stM) at (14.45, 4.04) {$m_i$};
+  \node[hrCell, draw=hrAmber, fill=hrAmberPale, text=hrAmber, minimum width=0.95cm, right=0pt of stM] (stL) {$\ell_i$};
+  \node[hrCell, draw=hrGreen, fill=hrGreenFill, text=hrGreen, font=\footnotesize\bfseries, minimum width=1.10cm, right=0pt of stL] (stO) {$O_i$};
+
+  \draw[hrFlowTeal] (12.74, 4.04) -- (stM.west);
+
+  % Inner SRAM loop feedback arrow cleanly below state strip (ZERO formula overlap!)
+  \draw[hrDashTeal] (stO.south) -- (16.52, 3.05) -- (12.11, 3.05) -- (12.11, 3.44);
+  \node[hrSub, text=hrTeal, fill=hrTealPale!55, inner xsep=3pt] at (14.45, 3.05) {loop $j{=}1{\dots}T_c$ (stays in SRAM)};
+
+  % Final block normalize hexagon
+  \node[hrHex, draw=hrGreen, fill=hrGreenFill, text=hrGreen, minimum size=0.72cm] (normO) at (18.95, 4.04) {$\div \ell_i$};
+  \draw[hrFlowGreen] (stO.east) -- (normO.west);
+
+  % Clean SINGLE-PASS streaming arrows between HBM and SRAM!
+  \draw[hrFlowBlue, line width=0.9pt] (12.15, 7.35) -- (12.15, 4.62) node[midway, left, hrSub, text=hrBlue] {load $Q_i$};
+  \draw[hrFlowTeal, line width=0.9pt] (14.42, 7.35) -- (14.42, 6.12) -| (12.48, 4.62);
+  \node[hrSub, text=hrTeal, fill=white, inner xsep=2pt] at (14.42, 6.12) {stream $K_j, V_j$};
+  \draw[hrFlowGreen, line width=0.95pt] (normO.north) -- (19.25, 7.35) node[midway, right, hrSub, text=hrGreen] {1$\times$ W $O_i$};
+
+  % Bottom Right: Quantitative IO Savings Bars
+  \hrCompareBar{12.65}{1.52}{5.15}{0.36}{HBM R/W}{0.18}{hrGreen}{hrGreenFill}{$O(N^2 d^2 M^{-1})$}
+  \hrCompareBar{12.65}{0.92}{5.15}{0.36}{Peak Mem}{0.14}{hrGreen}{hrGreenFill}{$O(N)$ linear!}
+  \node[hrSub, text=hrGreen, font=\scriptsize\bfseries, anchor=west] at (11.10, 0.35) {\hrCheck\ exact attention \quad \hrCheck\ up to $7.6\times$ fewer HBM accesses};
+
+\end{tikzpicture}
+\end{document}

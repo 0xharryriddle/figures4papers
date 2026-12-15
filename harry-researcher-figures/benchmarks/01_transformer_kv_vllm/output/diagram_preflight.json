@@ -1,0 +1,87 @@
+{
+  "source": "benchmarks/01_transformer_kv_vllm/diagram.tex",
+  "output_dir": "benchmarks/01_transformer_kv_vllm/output",
+  "compile_ok": true,
+  "pdflatex_rc": 0,
+  "log_audit": {
+    "errors": [],
+    "overfull_hbox": 0,
+    "undefined_refs": 0
+  },
+  "target_width_in": 7.0,
+  "svg_ok": true,
+  "png_ok": true,
+  "gray_png_ok": true,
+  "geometry": {
+    "pages": 1,
+    "width_pt": 615.491,
+    "height_pt": 283.262,
+    "width_in": 8.548,
+    "height_in": 3.934,
+    "width_cm": 21.71,
+    "height_cm": 9.99,
+    "aspect_ratio": 2.173
+  },
+  "text_geometry_audit": {
+    "available": true,
+    "word_count": 174,
+    "overlap_count": 0,
+    "overlaps": [],
+    "margin_clip_count": 0,
+    "margin_clips": []
+  },
+  "pixels": {
+    "png_size_px": [
+      2565,
+      1181
+    ]
+  },
+  "source_audit": {
+    "style": "ieee-tikz-serif",
+    "palette": "academic-classic",
+    "total_domain_primitives": 35,
+    "unique_primitive_types": 16,
+    "primitive_breakdown": {
+      "\\hrGateSieve[HV]": 5,
+      "\\hrQueuePipe": 1,
+      "\\hrLaptopIcon": 1,
+      "\\hrChipIcon": 1,
+      "\\hrPlugIcon": 1,
+      "\\hrBucketIcon": 1,
+      "\\hrLensIcon": 1,
+      "\\hrCyclicRing": 1,
+      "\\hrCausalGrid": 1,
+      "\\hrTopPPlot": 1,
+      "\\hrMiniMlp": 1,
+      "\\hrKvPage": 6,
+      "\\hrContractCard": 1,
+      "\\foreach": 1,
+      "hrHex": 2,
+      "hrPill": 10
+    },
+    "plain_generic_boxes": 0,
+    "drop_shadow_violations": 0,
+    "long_prose_warnings": [],
+    "min_native_micro_pt": 6.0,
+    "body_native_pt": 8.0
+  },
+  "print_legibility": {
+    "scale_factor_at_target_width": 0.819,
+    "estimated_body_print_pt": 6.55,
+    "estimated_micro_print_pt": 4.91,
+    "body_legibility_ok": true
+  },
+  "gates": {
+    "compile_clean": true,
+    "single_page": true,
+    "no_overfull_hbox": true,
+    "zero_text_overlaps": true,
+    "zero_margin_clips": true,
+    "no_drop_shadows": true,
+    "no_long_prose_boxes": true,
+    "rich_domain_primitives": true,
+    "body_print_legible": true,
+    "color_and_gray_rendered": true
+  },
+  "gates_passed": true
+}

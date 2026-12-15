@@ -1,0 +1,80 @@
+{
+  "source": "benchmarks/02_raft_consensus/diagram.tex",
+  "output_dir": "benchmarks/02_raft_consensus/output",
+  "compile_ok": true,
+  "pdflatex_rc": 0,
+  "log_audit": {
+    "errors": [],
+    "overfull_hbox": 0,
+    "undefined_refs": 0
+  },
+  "target_width_in": 3.8,
+  "svg_ok": true,
+  "png_ok": true,
+  "gray_png_ok": true,
+  "geometry": {
+    "pages": 1,
+    "width_pt": 300.462,
+    "height_pt": 534.32,
+    "width_in": 4.173,
+    "height_in": 7.421,
+    "width_cm": 10.6,
+    "height_cm": 18.85,
+    "aspect_ratio": 0.562
+  },
+  "text_geometry_audit": {
+    "available": true,
+    "word_count": 144,
+    "overlap_count": 0,
+    "overlaps": [],
+    "margin_clip_count": 0,
+    "margin_clips": []
+  },
+  "pixels": {
+    "png_size_px": [
+      1252,
+      2227
+    ]
+  },
+  "source_audit": {
+    "style": "ieee-tikz-serif",
+    "palette": "academic-classic",
+    "total_domain_primitives": 13,
+    "unique_primitive_types": 9,
+    "primitive_breakdown": {
+      "\\hrChainHoriz": 1,
+      "\\hrGateSieve[HV]": 1,
+      "\\hrLaptopIcon": 1,
+      "\\hrDiskCyl": 2,
+      "\\hrNumberLine": 2,
+      "\\hrContractCard": 1,
+      "\\hrQuorumRow": 2,
+      "\\foreach": 1,
+      "hrHex": 2
+    },
+    "plain_generic_boxes": 0,
+    "drop_shadow_violations": 0,
+    "long_prose_warnings": [],
+    "min_native_micro_pt": 7.0,
+    "body_native_pt": 8.0
+  },
+  "print_legibility": {
+    "scale_factor_at_target_width": 0.911,
+    "estimated_body_print_pt": 7.29,
+    "estimated_micro_print_pt": 6.38,
+    "body_legibility_ok": true
+  },
+  "gates": {
+    "compile_clean": true,
+    "single_page": true,
+    "no_overfull_hbox": true,
+    "zero_text_overlaps": true,
+    "zero_margin_clips": true,
+    "no_drop_shadows": true,
+    "no_long_prose_boxes": true,
+    "rich_domain_primitives": true,
+    "body_print_legible": true,
+    "color_and_gray_rendered": true
+  },
+  "gates_passed": true
+}

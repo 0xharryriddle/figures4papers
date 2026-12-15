@@ -1,0 +1,97 @@
+% ==============================================================================
+% hr_palettes.tex — 6 Curated Publication-Safe Academic Color Palettes
+% Switch anywhere after \input{hr_tokens.tex} via:
+%   \hrUsePalette{academic-classic}   (IEEE S&P / CCS / USENIX default)
+%   \hrUsePalette{nature-editorial}   (Nature / Science / Cell)
+%   \hrUsePalette{okabe-ito-pub}      (Universal colorblind-safe Okabe-Ito)
+%   \hrUsePalette{nordic-slate}       (NeurIPS / ICML / ICLR minimalist)
+%   \hrUsePalette{eth-zurich-swiss}   (Systems / Hardware / Architecture)
+%   \hrUsePalette{warm-monograph}     (Theory / Formal Methods / Textbook)
+% ==============================================================================
+
+% Extended Academic Accent Palette (always available across all themes)
+\definecolor{hrIndigo}{HTML}{3730A3}
+\definecolor{hrIndigoFill}{HTML}{E0E7FF}
+\definecolor{hrIndigoPale}{HTML}{EEF2FF}
+
+\definecolor{hrPlum}{HTML}{6D2878}
+\definecolor{hrPlumFill}{HTML}{F3E5F5}
+\definecolor{hrPlumPale}{HTML}{FAF5FC}
+
+\definecolor{hrCyan}{HTML}{0E7490}
+\definecolor{hrCyanFill}{HTML}{CFFAFE}
+\definecolor{hrCyanPale}{HTML}{ECFEFF}
+
+\definecolor{hrOlive}{HTML}{4D6B2A}
+\definecolor{hrOliveFill}{HTML}{E7F1DA}
+\definecolor{hrOlivePale}{HTML}{F4F8EE}
+
+\definecolor{hrBronze}{HTML}{8C4A1C}
+\definecolor{hrBronzeFill}{HTML}{F7E4D4}
+\definecolor{hrBronzePale}{HTML}{FDF4EC}
+
+\definecolor{hrBurgundy}{HTML}{881337}
+\definecolor{hrBurgundyFill}{HTML}{FCE7F3}
+
+% Palette Switcher Macro: \hrUsePalette{<name>}
+\newcommand{\hrUsePalette}[1]{%
+  \def\hr@tmp{#1}%
+  \def\hr@pA{academic-classic}%
+  \def\hr@pB{nature-editorial}%
+  \def\hr@pC{okabe-ito-pub}%
+  \def\hr@pD{nordic-slate}%
+  \def\hr@pE{eth-zurich-swiss}%
+  \def\hr@pF{warm-monograph}%
+  \ifx\hr@tmp\hr@pA
+    \definecolor{hrBlue}{HTML}{1D4E89}\definecolor{hrBlueMid}{HTML}{4A7BB7}\definecolor{hrBlueFill}{HTML}{DCE8F7}\definecolor{hrBluePale}{HTML}{EEF4FC}%
+    \definecolor{hrTeal}{HTML}{116A5B}\definecolor{hrTealMid}{HTML}{3B9B87}\definecolor{hrTealFill}{HTML}{D7EFE9}\definecolor{hrTealPale}{HTML}{EDF8F5}%
+    \definecolor{hrAmber}{HTML}{B45309}\definecolor{hrAmberMid}{HTML}{D97706}\definecolor{hrAmberFill}{HTML}{FDEBD0}\definecolor{hrAmberPale}{HTML}{FEF5E7}%
+    \definecolor{hrRed}{HTML}{B91C1C}\definecolor{hrRedMid}{HTML}{DC2626}\definecolor{hrRedFill}{HTML}{FDE2E2}\definecolor{hrRedPale}{HTML}{FEF2F2}%
+    \definecolor{hrGreen}{HTML}{15803D}\definecolor{hrGreenMid}{HTML}{22A052}\definecolor{hrGreenFill}{HTML}{DCFCE7}\definecolor{hrGreenPale}{HTML}{F0FDF4}%
+  \fi
+  \ifx\hr@tmp\hr@pB
+    % Nature / Science Editorial: Deep Cobalt, Sage Emerald, Ochre Sand, Terracotta, Plum
+    \definecolor{hrBlue}{HTML}{264653}\definecolor{hrBlueMid}{HTML}{457B9D}\definecolor{hrBlueFill}{HTML}{DAE8EE}\definecolor{hrBluePale}{HTML}{EFF5F8}%
+    \definecolor{hrTeal}{HTML}{237A6E}\definecolor{hrTealMid}{HTML}{2A9D8F}\definecolor{hrTealFill}{HTML}{D6EFEA}\definecolor{hrTealPale}{HTML}{EDF8F6}%
+    \definecolor{hrAmber}{HTML}{B5651D}\definecolor{hrAmberMid}{HTML}{D98C3F}\definecolor{hrAmberFill}{HTML}{FAE8D2}\definecolor{hrAmberPale}{HTML}{FDF5EB}%
+    \definecolor{hrRed}{HTML}{B83B28}\definecolor{hrRedMid}{HTML}{D14933}\definecolor{hrRedFill}{HTML}{FADFD9}\definecolor{hrRedPale}{HTML}{FDF2EF}%
+    \definecolor{hrGreen}{HTML}{2F6F4E}\definecolor{hrGreenMid}{HTML}{40916C}\definecolor{hrGreenFill}{HTML}{D8F3DC}\definecolor{hrGreenPale}{HTML}{EEF9F0}%
+    \definecolor{hrViolet}{HTML}{6D597A}\definecolor{hrVioletFill}{HTML}{EAE4F0}%
+  \fi
+  \ifx\hr@tmp\hr@pC
+    % Okabe-Ito Publication (Universal Colorblind-Safe)
+    \definecolor{hrBlue}{HTML}{005A9C}\definecolor{hrBlueMid}{HTML}{0072B2}\definecolor{hrBlueFill}{HTML}{D6E8F6}\definecolor{hrBluePale}{HTML}{ECF4FB}%
+    \definecolor{hrTeal}{HTML}{007A5E}\definecolor{hrTealMid}{HTML}{009E73}\definecolor{hrTealFill}{HTML}{D3EFE6}\definecolor{hrTealPale}{HTML}{EBF8F4}%
+    \definecolor{hrAmber}{HTML}{B7791F}\definecolor{hrAmberMid}{HTML}{E69F00}\definecolor{hrAmberFill}{HTML}{FCEBC7}\definecolor{hrAmberPale}{HTML}{FEF6E4}%
+    \definecolor{hrRed}{HTML}{B5381A}\definecolor{hrRedMid}{HTML}{D55E00}\definecolor{hrRedFill}{HTML}{FADDD4}\definecolor{hrRedPale}{HTML}{FDF0EC}%
+    \definecolor{hrGreen}{HTML}{1B7A43}\definecolor{hrGreenMid}{HTML}{2A9D5C}\definecolor{hrGreenFill}{HTML}{D6F0E0}\definecolor{hrGreenPale}{HTML}{EDF8F1}%
+    \definecolor{hrViolet}{HTML}{8E3B6E}\definecolor{hrVioletFill}{HTML}{F2DFE9}%
+  \fi
+  \ifx\hr@tmp\hr@pD
+    % Nordic Slate (NeurIPS / ICML / ICLR Minimalist)
+    \definecolor{hrBlue}{HTML}{354F7E}\definecolor{hrBlueMid}{HTML}{5674A6}\definecolor{hrBlueFill}{HTML}{DFE6F3}\definecolor{hrBluePale}{HTML}{F0F4FA}%
+    \definecolor{hrTeal}{HTML}{28666E}\definecolor{hrTealMid}{HTML}{4A8F97}\definecolor{hrTealFill}{HTML}{D8EBED}\definecolor{hrTealPale}{HTML}{EEF6F7}%
+    \definecolor{hrAmber}{HTML}{9C6625}\definecolor{hrAmberMid}{HTML}{C28B44}\definecolor{hrAmberFill}{HTML}{F5E7D3}\definecolor{hrAmberPale}{HTML}{FBF5EC}%
+    \definecolor{hrRed}{HTML}{A63446}\definecolor{hrRedMid}{HTML}{C94E60}\definecolor{hrRedFill}{HTML}{F7DCE0}\definecolor{hrRedPale}{HTML}{FCF0F2}%
+    \definecolor{hrGreen}{HTML}{2F6D4F}\definecolor{hrGreenMid}{HTML}{4A916E}\definecolor{hrGreenFill}{HTML}{D9EFE3}\definecolor{hrGreenPale}{HTML}{EFF8F3}%
+    \definecolor{hrViolet}{HTML}{65558F}\definecolor{hrVioletFill}{HTML}{E8E4F3}%
+  \fi
+  \ifx\hr@tmp\hr@pE
+    % ETH Zurich / Swiss Technical (Hardware / Systems / Compilers)
+    \definecolor{hrBlue}{HTML}{1F407A}\definecolor{hrBlueMid}{HTML}{3C64A8}\definecolor{hrBlueFill}{HTML}{DAE4F5}\definecolor{hrBluePale}{HTML}{EEF3FB}%
+    \definecolor{hrTeal}{HTML}{006E8A}\definecolor{hrTealMid}{HTML}{1B90AD}\definecolor{hrTealFill}{HTML}{D4ECF2}\definecolor{hrTealPale}{HTML}{ECF7FA}%
+    \definecolor{hrAmber}{HTML}{A84A1E}\definecolor{hrAmberMid}{HTML}{CF6B3B}\definecolor{hrAmberFill}{HTML}{F8E1D5}\definecolor{hrAmberPale}{HTML}{FCF2EC}%
+    \definecolor{hrRed}{HTML}{A82436}\definecolor{hrRedMid}{HTML}{CC3B4E}\definecolor{hrRedFill}{HTML}{F8DCE0}\definecolor{hrRedPale}{HTML}{FDF0F2}%
+    \definecolor{hrGreen}{HTML}{3B6E3F}\definecolor{hrGreenMid}{HTML}{549159}\definecolor{hrGreenFill}{HTML}{DDEEDD}\definecolor{hrGreenPale}{HTML}{F0F8F0}%
+    \definecolor{hrViolet}{HTML}{6C3570}\definecolor{hrVioletFill}{HTML}{EFE0F0}%
+  \fi
+  \ifx\hr@tmp\hr@pF
+    % Warm Monograph (Theory / Formal Methods / Distributed Training)
+    \definecolor{hrBlue}{HTML}{243B55}\definecolor{hrBlueMid}{HTML}{486581}\definecolor{hrBlueFill}{HTML}{DCE4EC}\definecolor{hrBluePale}{HTML}{EFF3F7}%
+    \definecolor{hrTeal}{HTML}{2D6A4F}\definecolor{hrTealMid}{HTML}{40916C}\definecolor{hrTealFill}{HTML}{D8EDE3}\definecolor{hrTealPale}{HTML}{EEF7F2}%
+    \definecolor{hrAmber}{HTML}{9E4F1D}\definecolor{hrAmberMid}{HTML}{C46D35}\definecolor{hrAmberFill}{HTML}{F6E3D4}\definecolor{hrAmberPale}{HTML}{FCF3EC}%
+    \definecolor{hrRed}{HTML}{9B2226}\definecolor{hrRedMid}{HTML}{BB3E03}\definecolor{hrRedFill}{HTML}{F7DCDC}\definecolor{hrRedPale}{HTML}{FCF0F0}%
+    \definecolor{hrGreen}{HTML}{2A6F4E}\definecolor{hrGreenMid}{HTML}{3E8E68}\definecolor{hrGreenFill}{HTML}{D8EFE4}\definecolor{hrGreenPale}{HTML}{EEF8F3}%
+    \definecolor{hrViolet}{HTML}{5E3A73}\definecolor{hrVioletFill}{HTML}{EAE0F0}%
+  \fi
+}

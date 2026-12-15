@@ -1,0 +1,192 @@
+% ==============================================================================
+% Benchmark 02: Raft Replicated Consensus & State Machine End-to-End Flow
+% Reference: Ongaro & Ousterhout (USENIX ATC 2014)
+% Archetype A: Vertical Banded Spine (Single-Column Portrait, target ~3.8 in)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- 1. Outer Trust / Role Rails (x = 0.0 .. 0.42) ---
+  \hrOuterTrustRail{18.6}{15.8}{0.0}{client}
+  \hrOuterTrustRail{15.7}{7.4}{0.0}{leader node}
+  \hrOuterTrustRail{7.3}{3.4}{0.0}{quorum}
+  \hrOuterTrustRail{3.3}{0.0}{0.0}{durable RSM}
+
+  % --- 2. Inner Stage Tabs + Hairlines (x = 0.50 .. 1.02, span to x = 10.3) ---
+  \hrVertBand{18.6}{15.8}{0.50}{10.3}{Client RPC}{hrSlate}{hrSlateFill}
+  \hrVertBand{15.7}{13.0}{0.50}{10.3}{Election}{hrAmber}{hrAmberFill}
+  \hrVertBand{13.0}{10.2}{0.50}{10.3}{Log append}{hrBlue}{hrBlueFill}
+  \hrVertBand{10.2}{7.4}{0.50}{10.3}{Replication}{hrBlue}{hrBlueFill}
+  \hrVertBand{7.3}{3.4}{0.50}{10.3}{Commit}{hrTeal}{hrTealFill}
+  \hrVertBand{3.3}{0.0}{0.50}{10.3}{Apply RSM}{hrGreen}{hrGreenFill}
+
+  % ============================================================================
+  % BAND 1: CLIENT RPC (y = 15.8 .. 18.6)
+  % ============================================================================
+  \hrLaptopIcon{2.1}{17.25}{1.05}
+  \node[hrSub] at (2.1, 16.82) {client};
+
+  % Client command packet strip: [ cid | seq | op ]
+  \node[hrCell, fill=white, minimum width=0.82cm] (pCid) at (4.15, 17.45) {\texttt{cid}};
+  \node[hrCell, fill=hrSlateFill, minimum width=0.92cm, right=0pt of pCid] (pSeq) {\texttt{seq=19}};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, text=hrBlue, font=\footnotesize\bfseries, minimum width=1.25cm, right=0pt of pSeq] (pOp) {$x \leftarrow 5$};
+  \node[hrSub, anchor=south] at (pSeq.north) {command RPC};
+
+  \draw[hrFlow] (2.55, 17.45) -- (pCid.west);
+
+  % Dedup cache check sieve
+  \hrGateSieveH{4.35}{16.25}{2.2}{0.36}{6}{hrSlate}{hrSlateFill}
+  \node[hrLbl, anchor=east] at (4.22, 16.43) {dedup table};
+  \draw[hrFlow] (pSeq.south) -- (5.05, 16.65);
+
+  % Rejection spurs on right
+  \draw[hrReject] (6.60, 16.43) -- (7.65, 16.43) node[right, hrRejLbl] {\hrCross\ dup \texttt{seq}};
+  \draw[hrReject] (pOp.east) -- (7.65, 17.45) node[right, hrRejLbl] {\hrCross\ not leader};
+
+  % Spine down to Band 2
+  \draw[hrFlow] (5.45, 16.23) -- (5.45, 15.05);
+
+  % ============================================================================
+  % BAND 2: LEADER ELECTION & TERM GUARD (y = 13.0 .. 15.7)
+  % ============================================================================
+  % Randomized election timeout number line
+  \hrNumberLine{1.55}{14.35}{2.45}{$150$}{$225$}{$300\text{ ms}$}{0.66}{hrAmber}
+  \node[hrLbl, text=hrAmber, anchor=south] at (2.78, 14.55) {election timer};
+  \node[hrSub, anchor=north] at (2.78, 13.85) {randomized $T_{\mathrm{el}}$};
+
+  % Monotonic Term hexagon on central spine
+  \node[hrHex, draw=hrAmber, fill=hrAmberFill, text=hrAmber, minimum size=0.88cm] (termHex) at (5.45, 14.38) {$t{=}4$};
+  \node[hrSub, anchor=south] at (termHex.north) {term};
+  \draw[hrDashAmber] (4.05, 14.38) -- (termHex.west);
+
+  % High-contrast 3-of-5 RequestVote quorum
+  \hrQuorumRow{7.05}{14.62}{5}{3}{0.54}{hrAmber}{hrAmberFill}
+  \node[hrLbl, text=hrAmber] at (8.13, 14.12) {3-of-5 \texttt{RequestVote}};
+  \draw[hrDashAmber] (termHex.east) -- (6.78, 14.52);
+
+  % Stale term rejection spur anchored cleanly to central spine
+  \draw[hrReject] (5.45, 13.45) -- (7.45, 13.45) node[right, hrRejLbl] {\hrCross\ stale $t' < t$};
+  \draw[hrFlow] (termHex.south) -- (5.45, 12.22);
+
+  % ============================================================================
+  % BAND 3: LOG APPEND & WAL DURABILITY (y = 10.2 .. 13.0)
+  % ============================================================================
+  % WAL Disk Cylinder on left
+  \hrDiskCyl{2.25}{12.05}{0.95}{0.90}{hrSlate}{hrSlateFill}
+  \node[hrLbl, anchor=north] at (2.25, 11.02) {WAL};
+  \node[hrSub, text=hrGreen, anchor=north] at (2.25, 10.68) {\hrCheck\ \texttt{fsync}};
+
+  % Partitioned Replicated Log Strip (term color-coded!)
+  \node[hrLbl, anchor=south west] at (3.65, 12.18) {leader log};
+  \node[hrCell, fill=hrSlateFill, minimum width=1.02cm] (l1) at (4.15, 11.75) {\scriptsize $1{:}x{=}1$};
+  \node[hrCell, fill=hrSlateFill, minimum width=1.02cm, right=0pt of l1] (l2) {\scriptsize $1{:}y{=}2$};
+  \node[hrCell, fill=hrBluePale, draw=hrBlueMid, minimum width=1.02cm, right=0pt of l2] (l3) {\scriptsize $2{:}z{=}4$};
+  \node[hrCell, fill=hrTealPale, draw=hrTealMid, minimum width=1.02cm, right=0pt of l3] (l4) {\scriptsize $3{:}y{=}7$};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, text=hrBlue, font=\scriptsize\bfseries, minimum width=1.10cm, right=0pt of l4] (l5) {$4{:}x{\leftarrow}5$};
+
+  % Index ticks underneath log cells
+  \foreach \nd/\idx in {l1/1, l2/2, l3/3, l4/4, l5/5}{
+    \node[hrSub, anchor=north] at (\nd.south) {\idx};
+  }
+  % WAL arrow from leader log
+  \draw[hrFlow] (l1.west) -- (2.82, 11.75);
+  % prevLog marker cleanly below index 4 (zero overlap!)
+  \node[hrSub, text=hrBlue, anchor=north] (prevLbl) at (7.22, 10.82) {$\text{prev}=(4,3)$};
+  \draw[hrDashBlue] (prevLbl.north) -- (7.22, 11.18);
+
+  % Spine down from leader log to Band 4
+  \draw[hrFlowBlue] (5.45, 11.18) -- (5.45, 9.78);
+
+  % ============================================================================
+  % BAND 4: APPENDENTRIES REPLICATION & CONSISTENCY CHECK (y = 7.4 .. 10.2)
+  % ============================================================================
+  % AppendEntries wire struct (label placed cleanly right of vertical spine at x=5.45)
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, text=hrAmber, minimum width=0.88cm] (aeT) at (3.65, 9.52) {$t{=}4$};
+  \node[hrCell, fill=hrTealPale, draw=hrTeal, minimum width=1.42cm, right=0pt of aeT] (aePrev) {$\text{prev}(4,3)$};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, text=hrBlue, font=\footnotesize\bfseries, minimum width=1.18cm, right=0pt of aePrev] (aeEnt) {$[4{:}x{\leftarrow}5]$};
+  \node[hrCell, fill=white, minimum width=1.05cm, right=0pt of aeEnt] (aeCom) {$\text{cmt}{=}4$};
+  \node[hrSub, anchor=south west] at (5.60, 9.76) {\texttt{AppendEntries} RPC};
+
+  % Follower consistent log prefix (left/center)
+  \node[hrCell, fill=hrSlateFill, minimum width=0.68cm, minimum height=0.34cm] (f1) at (3.05, 8.20) {\scriptsize $1$};
+  \node[hrCell, fill=hrSlateFill, minimum width=0.68cm, minimum height=0.34cm, right=0pt of f1] (f2) {\scriptsize $1$};
+  \node[hrCell, fill=hrBluePale, minimum width=0.68cm, minimum height=0.34cm, right=0pt of f2] (f3) {\scriptsize $2$};
+  \node[hrCell, fill=hrTealPale, draw=hrTeal, minimum width=0.68cm, minimum height=0.34cm, right=0pt of f3] (f4) {\scriptsize $3$};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, minimum width=0.68cm, minimum height=0.34cm, right=0pt of f4] (f5) {\scriptsize $4$};
+  \node[hrSub, text=hrGreen, anchor=north] at (4.42, 7.95) {\hrCheck\ prefix match $(4,3)$};
+
+  % Divergent follower log (right) triggering clean orthogonal backtrack
+  \node[hrCell, fill=hrSlateFill, minimum width=0.52cm, minimum height=0.34cm] (c1) at (7.35, 8.20) {\scriptsize $1$};
+  \node[hrCell, fill=hrBluePale, minimum width=0.52cm, minimum height=0.34cm, right=0pt of c1] (c2) {\scriptsize $2$};
+  \node[hrCell, fill=hrRedFill, draw=hrRed, text=hrRed, minimum width=0.58cm, minimum height=0.34cm, right=0pt of c2] (c3) {\scriptsize $2?$};
+  \node[hrRejLbl, anchor=north] at (7.90, 7.95) {\hrCross\ conflict};
+  \draw[hrReject] (c3.north) -- (8.45, 8.88) -| (9.22, 9.52) -- (aeCom.east);
+  \node[hrRejLbl, fill=white, inner xsep=2pt] at (9.22, 8.95) {$\text{nextIdx}{-}{-}$};
+
+  \draw[hrFlowBlue] (4.95, 9.28) -- (4.95, 8.42);
+  \draw[hrDash] (6.10, 9.28) -- (7.65, 8.42);
+
+  % Spine down cleanly from below prefix match text to Band 5
+  \draw[hrFlowTeal] (4.85, 7.52) -- (4.85, 6.72);
+
+  % ============================================================================
+  % BAND 5: QUORUM & COMMIT FRONTIER (y = 3.4 .. 7.3)
+  % ============================================================================
+  % High-contrast 3-of-5 ACK quorum
+  \hrQuorumRow{3.78}{6.35}{5}{3}{0.56}{hrTeal}{hrTealFill}
+  \node[hrLbl, text=hrTeal, anchor=east] at (3.42, 6.38) {ACK quorum};
+  \node[hrSub, text=hrTeal] at (4.90, 5.95) {3-of-5 followers persisted};
+
+  % Minority partition rejection
+  \draw[hrReject] (6.35, 6.38) -- (7.45, 6.38) node[right, hrRejLbl] {\hrCross\ minority};
+
+  % Commit index frontier ruler (cmt=N placed above to keep downward spine clear!)
+  \hrNumberLine{2.25}{5.08}{4.60}{$\text{lastApp}$}{}{$\text{lastLog}$}{0.565}{hrTeal}
+  \node[hrSub, text=hrTeal, anchor=south] at (4.85, 5.20) {$\text{cmt}{=}N$};
+  \node[hrSub, text=hrGreen, anchor=west] at (7.05, 5.08) {\hrCheck\ $\text{log}[N].t = t$};
+
+  % Commit hexagon on spine
+  \node[hrHex, draw=hrTeal, fill=hrTealFill, text=hrTeal, minimum size=0.88cm] (cmtHex) at (4.85, 4.02) {$N{=}5$};
+  \node[hrSub, anchor=east] at (cmtHex.west) {committed\;};
+  \draw[hrFlowTeal] (4.85, 5.75) -- (4.85, 5.48);
+  \draw[hrFlowTeal] (4.85, 4.98) -- (cmtHex.north);
+
+  % Heartbeat commit piggyback loop
+  \draw[hrDashTeal] (cmtHex.east) -- (7.55, 4.02) node[right, hrSub, text=hrTeal] {heartbeat $\text{leaderCmt}$};
+
+  % Spine down to Band 6
+  \draw[hrFlowGreen] (cmtHex.south) -- (4.85, 3.02);
+
+  % ============================================================================
+  % BAND 6: DETERMINISTIC STATE MACHINE & SNAPSHOT (y = 0.0 .. 3.3)
+  % ============================================================================
+  % Snapshot compaction cylinder on left
+  \hrDiskCyl{2.20}{2.42}{0.95}{0.88}{hrGreen}{hrGreenFill}
+  \node[hrLbl, text=hrGreen, anchor=north] at (2.20, 1.40) {snapshot};
+  \node[hrSub, anchor=north] at (2.20, 1.06) {compact $\le k$};
+
+  % Folded-corner RSM Verification & Execution Card
+  \hrContractCard{3.45}{0.95}{3.15}{2.05}{hrInk}{white}{Replicated SM}{%
+    \hrCheck\ index order $1{\dots}N$\\
+    \hrCheck\ dedup $(\texttt{cid},\texttt{seq})$\\
+    \hrCheck\ apply $x \leftarrow 5$\\
+    \hrCheck\ deterministic}
+
+  \draw[hrDashGreen] (3.42, 1.98) -- (2.75, 1.98);
+
+  % Right side: reply arrow + state transition badge
+  \draw[hrFlowGreen] (6.65, 2.00) -- (7.65, 2.00) node[right, hrLbl, text=hrGreen, font=\footnotesize\bfseries] {\texttt{OK(5)}};
+  \node[hrSub, anchor=north west] at (7.65, 1.80) {reply to client};
+
+  % Final committed state chain along bottom
+  \hrChainHoriz{3.65}{0.18}{4}{4}{hrGreen}{hrGreenFill}
+  \draw[hrFlowGreen] (4.98, 0.95) -- (4.98, 0.62);
+
+\end{tikzpicture}
+\end{document}

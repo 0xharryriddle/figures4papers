@@ -1,0 +1,208 @@
+% ==============================================================================
+% Benchmark 04: RocksDB / LSM-Tree Storage Engine (Write, Compaction & Read E2E)
+% Reference: O'Neil et al. (1996) / Dong et al. RocksDB (FAST 2017 / SIGMOD 2021)
+% Archetype A: Vertical Banded Spine (Single-Column Portrait, target ~3.8 in)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_ml_ai.tex}
+\input{hr_security.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- 1. Outer Storage Tier Rails (x = 0.0 .. 0.42) ---
+  \hrOuterTrustRail{18.8}{12.5}{0.0}{DRAM (memory)}
+  \hrOuterTrustRail{12.4}{3.9}{0.0}{NVMe / SSD}
+  \hrOuterTrustRail{3.8}{0.0}{0.0}{point read}
+
+  % --- 2. Inner Stage Tabs + Hairlines (x = 0.50 .. 1.02, span to x = 10.5) ---
+  \hrVertBand{18.8}{16.1}{0.50}{10.5}{Write API}{hrSlate}{hrSlateFill}
+  \hrVertBand{16.1}{12.5}{0.50}{10.5}{MemTable}{hrBlue}{hrBlueFill}
+  \hrVertBand{12.4}{9.3}{0.50}{10.5}{Flush \& L0}{hrAmber}{hrAmberFill}
+  \hrVertBand{9.3}{3.9}{0.50}{10.5}{Compaction}{hrTeal}{hrTealFill}
+  \hrVertBand{3.8}{0.0}{0.50}{10.5}{Lookup}{hrGreen}{hrGreenFill}
+
+  % ============================================================================
+  % BAND 1: WRITE BATCH & WAL APPEND (y = 16.1 .. 18.8)
+  % ============================================================================
+  \hrLaptopIcon{1.85}{17.52}{0.95}
+  \node[hrSub, anchor=south] at (1.85, 17.95) {writer};
+
+  % WriteBatch struct strip
+  \node[hrCell, fill=hrSlateFill, minimum width=0.92cm] (wbSeq) at (3.65, 17.65) {\texttt{s=91}};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, text=hrBlue, minimum width=1.42cm, right=0pt of wbSeq] (wbPut1) {\texttt{Put(k2,v)}};
+  \node[hrCell, fill=hrRedFill, draw=hrRed, text=hrRed, minimum width=1.18cm, right=0pt of wbPut1] (wbDel) {\texttt{Del(k5)$\dagger$}};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, text=hrBlue, minimum width=1.45cm, right=0pt of wbDel] (wbPut2) {\texttt{Put(k9,v')}};
+  \node[hrSub, anchor=south] at (wbDel.north west) {\texttt{WriteBatch} (atomic seq)};
+  \draw[hrFlow] (2.25, 17.65) -- (wbSeq.west);
+
+  % Append-only WAL cylinder (left)
+  \hrDiskCyl{2.35}{16.92}{0.88}{0.56}{hrSlate}{hrSlateFill}
+  \node[hrLbl, anchor=west] at (2.88, 16.66) {WAL \scriptsize(\hrCheck\ \texttt{fsync})};
+  \draw[hrFlow] (wbSeq.south) |- (2.82, 16.90);
+
+  % Spine down into MemTable
+  \draw[hrFlowBlue] (5.55, 17.40) -- (5.55, 15.65);
+
+  % ============================================================================
+  % BAND 2: MEMTABLE SKIPLIST & IMMUTABLE FLUSH QUEUE (y = 12.5 .. 16.1)
+  % ============================================================================
+  \node[hrLbl, text=hrBlue, font=\footnotesize\bfseries, anchor=west] at (1.35, 15.62) {SkipList ($O(\log N)$)};
+
+  % Authentic 3-Level SkipList Micro-Diagram
+  % Level 0 nodes (y = 13.75)
+  \foreach \idx/\xx/\lbl/\col/\fl in {%
+    1/1.75/$k_1$/hrSlate/white,%
+    2/2.85/$k_2$/hrBlue/hrBlueFill,%
+    3/3.95/$k_5^\dagger$/hrRed/hrRedFill,%
+    4/5.05/$k_7$/hrSlate/white,%
+    5/6.15/$k_9$/hrBlue/hrBlueFill%
+  }{
+    \node[rectangle, draw=\col, fill=\fl, line width=0.6pt, minimum width=0.66cm, minimum height=0.38cm, font=\scriptsize, inner sep=1pt] (sk0\idx) at (\xx, 13.75) {\lbl};
+  }
+  % Level 1 express nodes (y = 14.42)
+  \node[rectangle, draw=hrBlue, fill=hrBluePale, line width=0.6pt, minimum width=0.66cm, minimum height=0.34cm, font=\scriptsize] (sk11) at (1.75, 14.42) {$k_1$};
+  \node[rectangle, draw=hrBlue, fill=hrBluePale, line width=0.6pt, minimum width=0.66cm, minimum height=0.34cm, font=\scriptsize] (sk13) at (3.95, 14.42) {$k_5^\dagger$};
+  \node[rectangle, draw=hrBlue, fill=hrBlueFill, line width=0.6pt, minimum width=0.66cm, minimum height=0.34cm, font=\scriptsize] (sk15) at (6.15, 14.42) {$k_9$};
+  % Level 2 top lane (y = 15.05)
+  \node[rectangle, draw=hrBlue, fill=hrBlueFill, line width=0.65pt, minimum width=0.66cm, minimum height=0.34cm, font=\scriptsize] (sk21) at (1.75, 15.05) {$k_1$};
+  \node[rectangle, draw=hrBlue, fill=hrBlueFill, line width=0.65pt, minimum width=0.66cm, minimum height=0.34cm, font=\scriptsize] (sk25) at (6.15, 15.05) {$k_9$};
+
+  % Horizontal skip pointers
+  \draw[hrFlowBlue] (sk21.east) -- (sk25.west);
+  \draw[hrFlowBlue] (sk11.east) -- (sk13.west);
+  \draw[hrFlowBlue] (sk13.east) -- (sk15.west);
+  \foreach \a/\b in {1/2, 2/3, 3/4, 4/5}{
+    \draw[hrFlow, draw=hrGray] (sk0\a.east) -- (sk0\b.west);
+  }
+  % Vertical tower links
+  \draw[hrBlue, line width=0.5pt] (sk21.south) -- (sk11.north) (sk11.south) -- (sk01.north);
+  \draw[hrBlue, line width=0.5pt] (sk13.south) -- (sk03.north);
+  \draw[hrBlue, line width=0.5pt] (sk25.south) -- (sk15.north) (sk15.south) -- (sk05.north);
+
+  % Right side: Freeze -> Immutable Queue -> Backpressure Stall
+  \hrQueueBar{7.35}{14.20}{2.15}{0.44}{5}{3}{hrBlueMid!55}
+  \node[hrLbl, anchor=south] at (8.42, 14.70) {ImmMem queue};
+  \node[hrSub, anchor=north] at (8.42, 14.12) {freeze $\ge 64\text{ MB}$};
+  \draw[hrFlowBlue] (sk15.east) -- (7.30, 14.42);
+
+  % Backpressure write stall rejection
+  \draw[hrReject] (8.42, 13.70) -- (8.42, 13.05) node[below, hrRejLbl] {\hrCross\ stall ($\text{L0}{\ge}20$)};
+
+  % Flush arrow down into Band 3
+  \draw[hrFlowAmber] (5.05, 13.52) -- (5.05, 12.05) node[midway, right, hrSub, text=hrAmber] {\,seq flush};
+
+  % ============================================================================
+  % BAND 3: FLUSH & OVERLAPPING L0 SSTABLES + FILE ANATOMY (y = 9.3 .. 12.4)
+  % ============================================================================
+  \node[hrLbl, text=hrAmber, font=\footnotesize\bfseries, anchor=west] at (1.35, 12.05) {L0 overlapping key ranges};
+  % Key-space axis
+  \draw[hrSlate, line width=0.6pt, ->] (1.45, 10.50) -- (5.65, 10.50) node[right, hrSub] {key};
+  \node[hrSub, anchor=north] at (1.55, 10.46) {\texttt{a}};
+  \node[hrSub, anchor=north] at (3.55, 10.46) {\texttt{m}};
+  \node[hrSub, anchor=north] at (5.45, 10.46) {\texttt{z}};
+
+  % 3 overlapping L0 SSTable range bars
+  \draw[hrAmber, fill=hrAmberFill, line width=0.6pt] (1.65, 11.42) rectangle (4.35, 11.74);
+  \node[font=\scriptsize, text=hrAmber] at (3.00, 11.58) {$\text{L0}_2\;[b..r]$};
+  \draw[hrAmber, fill=hrAmberFill!75, line width=0.6pt] (2.60, 11.02) rectangle (5.35, 11.34);
+  \node[font=\scriptsize, text=hrAmber] at (3.97, 11.18) {$\text{L0}_1\;[f..w]$};
+  \draw[hrAmber, fill=hrAmberPale, line width=0.6pt] (1.55, 10.62) rectangle (3.50, 10.94);
+  \node[font=\scriptsize, text=hrAmber] at (2.52, 10.78) {$\text{L0}_0\;[a..k]$};
+
+  % SSTable internal file anatomy strip on right
+  \node[hrLbl, anchor=south] at (8.25, 11.62) {SSTable anatomy};
+  \node[hrCell, fill=hrTealFill, draw=hrTeal, minimum width=1.18cm, minimum height=0.40cm] (sDat) at (6.85, 11.32) {\scriptsize Data};
+  \node[hrCell, fill=hrGreenFill, draw=hrGreen, minimum width=0.95cm, minimum height=0.40cm, right=0pt of sDat] (sFlt) {\scriptsize Bloom};
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, minimum width=0.82cm, minimum height=0.40cm, right=0pt of sFlt] (sIdx) {\scriptsize Idx};
+  \node[hrCell, fill=hrSlateFill, minimum width=0.72cm, minimum height=0.40cm, right=0pt of sIdx] (sFtr) {\scriptsize CRC};
+  \node[hrSub, anchor=north] at (8.25, 11.04) {4\,KB blocks + footer};
+  \draw[hrDashAmber] (4.38, 11.58) -- (6.22, 11.38);
+
+  % Spine down to Compaction merge
+  \draw[hrFlowTeal] (3.95, 10.22) -- (3.95, 8.95);
+
+  % ============================================================================
+  % BAND 4: LEVELED COMPACTION PYRAMID (L1 -> L2 -> L3, 10x RATIO) (y = 3.9 .. 9.3)
+  % ============================================================================
+  % Merge-sort combiner node (generous circle size so text breathes cleanly!)
+  \node[hrOp, draw=hrTeal, fill=hrTealFill, text=hrTeal, minimum size=0.80cm, font=\scriptsize\bfseries] (mrg) at (3.95, 8.58) {merge};
+  \node[hrSub, anchor=east] at (3.46, 8.58) {$k$-way sort};
+
+  % Tombstone / stale overwrite GC rejection spur
+  \draw[hrReject] (mrg.east) -- (6.35, 8.58) node[right, hrRejLbl] {\hrCross\ GC tombstone $\dagger$ / old seq};
+
+  % L1 Disjoint sorted runs (y = 7.35)
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, anchor=east] at (2.15, 7.52) {L1};
+  \node[hrSub, anchor=east] at (2.15, 7.22) {$1\times$};
+  \foreach \i/\xx/\lbl/\fl in {1/2.35/$[a..h]$/hrTealFill, 2/3.85/$[i..p]$/hrTealPale, 3/5.35/$[q..z]$/hrTealPale}{
+    \draw[hrTeal, fill=\fl, line width=0.6pt] (\xx, 7.22) rectangle (\xx+1.35, 7.62);
+    \node[font=\scriptsize, text=hrTeal] at (\xx+0.675, 7.42) {\lbl};
+  }
+  \draw[hrFlowTeal] (mrg.south) -- (3.02, 7.68);
+  \draw[hrFlowTeal] (mrg.south) -- (4.52, 7.68);
+
+  % L2 Disjoint sorted runs (10x wider, y = 5.90)
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, anchor=east] at (2.15, 6.08) {L2};
+  \node[hrSub, anchor=east] at (2.15, 5.78) {$10\times$};
+  \foreach \xx/\fl in {2.35/hrTealFill, 3.65/hrTealFill, 4.95/hrTealPale, 6.25/hrTealPale, 7.55/hrTealPale}{
+    \draw[hrTeal, fill=\fl, line width=0.55pt] (\xx, 5.78) rectangle (\xx+1.20, 6.18);
+  }
+  \node[font=\scriptsize, text=hrTeal] at (2.95, 5.98) {$[a..d]$};
+  \node[font=\scriptsize, text=hrTeal] at (4.25, 5.98) {$[e..h]$};
+  \node[font=\scriptsize, text=hrTeal] at (5.55, 5.98) {$[i..n]$};
+  \node[font=\scriptsize, text=hrTeal] at (6.85, 5.98) {$[o..t]$};
+  \node[font=\scriptsize, text=hrTeal] at (8.15, 5.98) {$[u..z]$};
+  % Fan-in arrows L1[a..h] -> L2[a..d],[e..h]
+  \draw[hrFlowTeal] (3.02, 7.20) -- (2.95, 6.24);
+  \draw[hrFlowTeal] (3.02, 7.20) -- (4.25, 6.24);
+
+  % L3 Cold bottom level (100x, y = 4.45)
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, anchor=east] at (2.15, 4.62) {L3};
+  \node[hrSub, anchor=east] at (2.15, 4.32) {$100\times$};
+  \foreach \xx in {2.35, 3.45, 4.55, 5.65, 6.75, 7.85, 8.95}{
+    \draw[hrTeal!85, fill=hrTealPale!60, line width=0.5pt] (\xx, 4.38) rectangle (\xx+1.00, 4.75);
+  }
+  \node[hrSub, text=hrTeal, anchor=east] at (9.95, 4.10) {disjoint sorted runs ($\text{WA} \approx 10 \cdot L$)};
+  \draw[hrDashTeal] (4.25, 5.75) -- (4.00, 4.80);
+  \draw[hrDashTeal] (4.25, 5.75) -- (5.05, 4.80);
+
+  % Read path probe arrow cleanly descending left of label into Band 5!
+  \draw[hrFlowGreen] (4.05, 4.36) -- (4.05, 3.46);
+
+  % ============================================================================
+  % BAND 5: POINT LOOKUP — BLOCK CACHE, BLOOM FILTER & VERIFY (y = 0.0 .. 3.8)
+  % ============================================================================
+  % Incoming Get(k) on left
+  \node[hrCell, fill=hrGreenFill, draw=hrGreen, text=hrGreen, font=\footnotesize\bfseries, minimum width=1.18cm] (getK) at (1.92, 2.95) {\texttt{Get(k)}};
+
+  % LRU Block Cache slotted bar
+  \hrQueueBar{3.15}{2.78}{1.80}{0.36}{5}{3}{hrGreenMid!55}
+  \node[hrLbl, anchor=south] at (4.05, 3.16) {LRU block cache};
+  \draw[hrFlowGreen] (getK.east) -- (3.10, 2.95);
+
+  % Bloom Filter Bit-Array micro-diagram (k=3 hash probes)
+  \hrBloomStrip{1.35}{1.42}{10}{0.35}{0.38}{2,5,6,9}{hrGreen}{hrGreenFill}
+  \node[hrLbl, anchor=north] at (3.10, 1.32) {Bloom filter ($k{=}3$ probes)};
+  % Hash probe arrows: h1 -> bit 2 (1), h2 -> bit 6 (1), h3 -> bit 8 (0 -> miss!)
+  \draw[hrDashGreen] (3.40, 2.74) -- (1.88, 1.85);
+  \draw[hrDashGreen] (3.70, 2.74) -- (3.28, 1.85);
+  \draw[hrReject] (4.00, 2.74) -- (3.98, 1.85);
+  \draw[hrReject] (3.98, 1.40) -- (3.98, 0.55) node[below, hrRejLbl] {\hrCross\ bit$=0$: skip SST (0 I/O)};
+
+  % Right: Folded-corner SST Block Read & Verification Card (generous margin for "all 1s"!)
+  \hrContractCard{5.92}{0.55}{3.15}{2.55}{hrInk}{white}{SST Block Read}{%
+    \hrCheck\ fence-ptr bin search\\
+    \hrCheck\ \texttt{CRC32C} checksum\\
+    \hrCheck\ newest \texttt{seq} wins\\
+    \hrCheck\ live (non-$\dagger$)}
+
+  \draw[hrFlowGreen] (4.90, 1.62) -- (5.88, 1.62) node[midway, above, hrSub, text=hrGreen] {all 1s};
+  \draw[hrFlowGreen] (9.12, 2.10) -- (9.72, 2.10) node[right, hrLbl, text=hrGreen, font=\footnotesize\bfseries] {$v$};
+  \draw[hrReject] (9.12, 1.10) -- (9.72, 1.10) node[right, hrRejLbl] {\hrCross\ CRC};
+
+\end{tikzpicture}
+\end{document}

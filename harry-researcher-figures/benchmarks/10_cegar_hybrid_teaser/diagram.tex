@@ -1,0 +1,132 @@
+% ==============================================================================
+% Benchmark 10: CEGAR Formal Verification — 2D Geometric State Space + Micro-Viz Loop
+%               + Real Embedded Matplotlib Empirical Scaling Plot (Track C Hybrid!)
+% Upgraded with Quotient Automaton (\hrMiniAutomaton), Reachability Tree, and
+% CNF Clause Matrix (\hrCnfGrid) + Okabe-Ito colorblind-safe palette!
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{graphicx}
+\input{hr_tokens.tex}
+\hrUsePalette{okabe-ito-pub}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+\input{hr_microviz.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % PANEL (a): 2D GEOMETRIC STATE SPACE & CRAIG INTERPOLANT REFINEMENT
+  % ============================================================================
+  \node[font=\normalsize\bfseries, text=hrInk, anchor=north west] at (0.0, 8.15) {a};
+  \node[font=\footnotesize\bfseries, text=hrSlate, anchor=west] at (0.48, 7.90) {Geometric Abstraction Refinement};
+
+  \draw[hrDivider, fill=hrSlateFill!25, line width=0.55pt, rounded corners=2pt] (0.15, 0.55) rectangle (7.20, 7.45);
+  \node[hrSub, anchor=north east] at (7.05, 7.35) {state space $\mathcal{S}$};
+
+  % Coarse Over-Approximation Polytope \hat{R}_0
+  \draw[hrAmber, densely dashed, fill=hrAmberPale!65, line width=0.8pt]
+    (0.75, 1.35) -- (4.35, 1.05) -- (6.55, 4.95) -- (4.85, 6.85) -- (1.15, 5.55) -- cycle;
+  \node[hrLbl, text=hrAmber, font=\footnotesize\bfseries] at (1.55, 5.05) {$\hat{R}_0$};
+  \node[hrSub, text=hrAmber] at (1.85, 4.68) {coarse};
+
+  % Unsafe Error Region \neg P
+  \draw[hrRed, pattern=north east lines, pattern color=hrRed!35, line width=0.8pt]
+    (4.65, 4.45) .. controls (5.45, 4.25) and (6.55, 4.55) .. (6.95, 5.65)
+    .. controls (6.85, 6.85) and (5.65, 7.15) .. (4.75, 6.65)
+    .. controls (4.25, 6.05) and (4.20, 4.95) .. (4.65, 4.45) -- cycle;
+  \node[font=\footnotesize\bfseries, text=hrRed, fill=white, inner sep=1.5pt] at (5.92, 6.22) {Unsafe $\neg P$};
+
+  % Refined Safe Polytope \hat{R}_1
+  \draw[hrBlue, fill=hrBluePale!70, line width=0.85pt]
+    (0.95, 1.55) -- (4.05, 1.35) -- (4.75, 3.65) -- (2.95, 4.95) -- (1.25, 3.85) -- cycle;
+  \node[hrLbl, text=hrBlue, font=\footnotesize\bfseries] at (2.82, 4.42) {$\hat{R}_1$};
+
+  % Concrete Reachable Manifold R
+  \draw[hrTeal, fill=hrTealFill!85, line width=0.85pt]
+    (1.35, 1.95) .. controls (2.55, 1.65) and (3.85, 2.05) .. (4.05, 2.95)
+    .. controls (3.95, 3.75) and (2.65, 3.95) .. (1.85, 3.45)
+    .. controls (1.25, 3.05) and (1.05, 2.40) .. (1.35, 1.95) -- cycle;
+  \node[font=\scriptsize\bfseries, text=hrTeal] at (2.85, 2.85) {Concrete $R$};
+
+  % Initial State Set I
+  \draw[hrGreen, fill=hrGreenFill, line width=0.8pt] (1.75, 2.28) ellipse (0.42 and 0.28);
+  \node[font=\scriptsize\bfseries, text=hrGreen] at (1.75, 2.28) {$I$};
+
+  % Spurious Counterexample Path \hat{\pi}
+  \draw[hrReject, line width=0.95pt]
+    (2.15, 2.40) .. controls (3.55, 2.95) and (4.45, 3.85) .. (5.25, 5.25);
+  \fill[hrRed] (5.25, 5.25) circle (0.065);
+  \node[hrRejLbl, fill=white, inner sep=1pt] at (5.45, 4.82) {spurious $\hat{\pi}$};
+
+  % Craig Interpolant Separating Hyperplane \psi
+  \draw[hrBlue, line width=1.25pt] (2.65, 5.85) -- (6.35, 2.85);
+  \node[hrLbl, text=hrBlue, font=\footnotesize\bfseries, fill=white, inner sep=1.5pt, rotate=-39]
+    at (4.85, 4.08) {interpolant $\psi$};
+  \node[hrSub, text=hrGreen, font=\scriptsize\bfseries, anchor=west] at (0.35, 0.85) {\hrCheck\ $R \subseteq \hat{R}_1 \subseteq \psi$ and $\psi \cap \neg P = \emptyset$};
+
+  % ============================================================================
+  % PANEL (b): MICRO-VISUALIZED CEGAR PROOF LOOP (ZERO PLAIN BOXES!)
+  % ============================================================================
+  \node[font=\normalsize\bfseries, text=hrInk, anchor=north west] at (7.55, 8.15) {b};
+  \node[font=\footnotesize\bfseries, text=hrSlate, anchor=west] at (8.02, 7.90) {CEGAR Proof Loop};
+
+  \draw[hrGridLine, densely dashed, line width=0.5pt] (7.40, 0.55) -- (7.40, 7.95);
+  \draw[hrGridLine, densely dashed, line width=0.5pt] (13.85, 0.55) -- (13.85, 7.95);
+
+  % Top-Left: Quotient Automaton \hat{M}_i(\Pi_i) (NOT a plain box!)
+  \hrMiniAutomaton{9.45}{6.65}{1.05}{hrAmber}{hrAmberFill}
+  \node[hrLbl, text=hrAmber, font=\footnotesize\bfseries, anchor=south] at (9.45, 7.22) {Abstract $\hat{M}_i(\Pi_i)$};
+
+  % Top-Right: Verified SAFE Exit Pill!
+  \node[hrPillGreen] (safeOut) at (12.68, 6.82) {\hrCheck\ SAFE};
+
+  % Mid-Right: Model Checker BFS Reachability Tree (NOT a plain box!)
+  \hrMerkleTree{11.92}{4.55}{0.78}{4}{hrRed}{hrRedFill}
+  \node[hrLbl, text=hrBlue, font=\footnotesize\bfseries, anchor=south] at (11.92, 5.42) {Model Check};
+  \draw[hrFlowAmber, rounded corners=3pt] (10.22, 6.65) -| (11.45, 5.75);
+  \draw[hrFlowGreen, rounded corners=3pt] (12.42, 5.65) |- (12.68, 6.08) -- (safeOut.south);
+
+  % Bottom-Right: SMT Feasibility CNF Clause Matrix (NOT a plain box!)
+  \hrCnfGrid{11.12}{2.45}{1.60}{0.96}{hrTeal}{hrTealFill}
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, anchor=south] at (11.92, 3.45) {SMT Clauses};
+  \draw[hrFlowRed] (12.56, 4.46) -- (12.56, 3.80) node[midway, right, hrRejLbl] {$\hat{\pi}$};
+
+  % Real Bug Exit Pill!
+  \node[hrPillRed] (bugOut) at (11.92, 1.15) {\hrCross\ Real Bug};
+  \draw[hrReject] (11.92, 2.40) -- (bugOut.north) node[midway, right, hrRejLbl] {SAT};
+
+  % Bottom-Left: Craig Interpolant Hexagon \psi + UNSAT Core DAG
+  \node[hrHex, draw=hrBlue, fill=hrBlueFill, text=hrBlue, minimum size=0.86cm] (psiH) at (8.55, 2.93) {$\psi$};
+  \node[hrSub, text=hrBlue, anchor=north] at (8.55, 2.38) {Craig interp.};
+  \draw[hrFlowBlue] (11.08, 2.93) -- (psiH.east) node[midway, above, hrSub, text=hrBlue] {UNSAT};
+  \node[hrSub, text=hrTeal, anchor=north] at (10.05, 2.86) {(spurious)};
+
+  % Left-Mid: Predicate Refinement Strip
+  \node[hrCell, draw=hrBlue, fill=hrBluePale, text=hrBlue, font=\scriptsize\bfseries, minimum width=1.88cm, minimum height=0.46cm, rounded corners=1.5pt]
+    (refP) at (8.55, 4.95) {$\Pi_{i+1} \leftarrow \Pi_i \cup \{\psi\}$};
+  \draw[hrFlowBlue] (psiH.north) -- (refP.south);
+  \draw[hrFlowBlue, rounded corners=3pt] (refP.north) |- (8.72, 6.65);
+
+  % UNSAT Core mini-DAG icon at bottom-left of Panel b
+  \hrCfgDag{8.55}{0.92}{0.84}{hrTeal}{hrTealFill}
+  \node[hrSub, anchor=west] at (9.12, 1.25) {UNSAT core};
+
+  % ============================================================================
+  % PANEL (c): REAL EMBEDDED MATPLOTLIB VECTOR PDF PLOT (TRACK C HYBRID!)
+  % ============================================================================
+  \node[font=\normalsize\bfseries, text=hrInk, anchor=north west] at (14.05, 8.15) {c};
+  \node[font=\footnotesize\bfseries, text=hrSlate, anchor=west] at (14.52, 7.90) {Empirical Verification Scaling};
+
+  \node[inner sep=0pt, anchor=north west] (mplPlot) at (14.05, 7.35)
+    {\includegraphics[width=6.25cm]{panel_c_scaling.pdf}};
+
+  \node[hrSub, text=hrTeal, font=\scriptsize\bfseries, anchor=north] at (17.25, 1.55)
+    {\hrCheck\ $47\times$ faster than BMC at $k{=}200$};
+  \node[hrSub, anchor=north] at (17.25, 1.15)
+    {(Matplotlib vector PDF embedded in TikZ)};
+
+\end{tikzpicture}
+\end{document}

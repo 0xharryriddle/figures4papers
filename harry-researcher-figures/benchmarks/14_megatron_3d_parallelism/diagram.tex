@@ -1,0 +1,199 @@
+% ==============================================================================
+% Benchmark 14: Megatron-LM 3D Distributed LLM Training Parallelism + 1F1B Gantt
+% Reference: Narayanan et al. (SC 2021) / Shoeybi et al. Megatron-LM
+% Archetype L: 3D Distributed Compute Mesh + 1F1B Pipeline Micro-Batch Schedule
+% Palette: warm-monograph (Prussian, Forest Pine, Burnt Sienna, Royal Plum, Crimson)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\hrUsePalette{warm-monograph}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_ml_ai.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+\input{hr_microviz.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % TOP HALF (a): 3D PARALLELISM COMPUTE MESH (TP x PP x DP) (y = 5.45 .. 11.45)
+  % ============================================================================
+  \node[font=\footnotesize\bfseries, text=hrInk, anchor=west] at (0.10, 11.35)
+    {(a) 3D Distributed Training Topology (TP, PP \& DP)};
+
+  % --- Panel A1 (Left): Intra-Node Tensor Parallelism (Column/Row Weight Sharding) ---
+  \draw[hrBlue!65, fill=hrBluePale!45, line width=0.65pt, rounded corners=2.5pt] (0.10, 5.65) rectangle (6.25, 10.95);
+  \node[font=\footnotesize\bfseries, text=hrBlue, anchor=north west] at (0.28, 10.82) {1. Tensor Parallel (TP=2)};
+  \node[hrSub, text=hrBlue, anchor=north west] at (0.28, 10.42) {intra-node NVLink (900\,GB/s)};
+
+  % Input X -> Column-Sharded W1 = [A1 | A2] -> GeLU -> Row-Sharded W2 = [B1; B2] -> AllReduce!
+  \node[hrCell, draw=hrSlate, fill=white, minimum width=0.52cm, minimum height=0.82cm, font=\scriptsize\bfseries] (xIn) at (0.68, 8.35) {$X$};
+
+  % Column-sharded MLP weight matrix W1
+  \hrShardedMatrix{1.48}{7.90}{1.15}{0.92}{0}{hrBlue}{hrBlueFill}{hrTeal}{hrTealFill}
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries, text=hrBlue] at (1.76, 8.36) {$A_1$};
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries, text=hrTeal] at (2.34, 8.36) {$A_2$};
+  \node[hrSub, anchor=south] at (2.05, 8.88) {col split};
+  \node[hrSub, anchor=north] at (2.05, 7.82) {GPU0 $\mid$ GPU1};
+  \draw[hrFlowBlue] (xIn.east) -- (1.44, 8.36);
+
+  % Row-sharded MLP weight matrix W2
+  \hrShardedMatrix{3.35}{7.90}{1.15}{0.92}{1}{hrBlue}{hrBlueFill}{hrTeal}{hrTealFill}
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries, text=hrBlue] at (3.92, 8.60) {$B_1$};
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries, text=hrTeal] at (3.92, 8.12) {$B_2$};
+  \node[hrSub, anchor=south] at (3.92, 8.88) {row split};
+  \draw[hrFlow] (2.68, 8.36) -- (3.30, 8.36) node[midway, above, hrSub] {$\sigma$};
+
+  % AllReduce Ring Operator
+  \hrCyclicRing{5.42}{8.36}{0.38}{4}{hrBlue}{hrBlueFill}
+  \node[font=\fontsize{5.5}{6}\selectfont\bfseries, text=hrBlue] at (5.42, 8.36) {AR};
+  \node[hrSub, text=hrBlue, anchor=north] at (5.42, 7.90) {AllReduce};
+  \draw[hrFlowBlue] (4.55, 8.36) -- (4.98, 8.36);
+
+  % Bottom NVLink bandwidth summary
+  \node[hrPill, draw=hrBlue, fill=white, text=hrBlue, font=\scriptsize] at (3.18, 6.28) {2 AllReduce / layer (NVLink)};
+
+  % --- Panel A2 (Center): Inter-Node Pipeline Parallelism (PP=4 Stage Handoff) ---
+  \draw[hrAmber!70, fill=hrAmberPale!45, line width=0.65pt, rounded corners=2.5pt] (6.58, 5.65) rectangle (13.65, 10.95);
+  \node[font=\footnotesize\bfseries, text=hrAmber, anchor=north west] at (6.76, 10.82) {2. Pipeline Parallel (PP=4)};
+  \node[hrSub, text=hrAmber, anchor=north west] at (6.76, 10.42) {inter-node InfiniBand (400\,Gbps P2P)};
+
+  % 4 GPU Stage Nodes (Layer partitions L1-16 .. L49-64) with forward & backward P2P pipes!
+  \foreach \idx/\xx/\ly in {0/7.55/L1--16, 1/9.25/L17--32, 2/10.95/L33--48, 3/12.65/L49--64}{
+    \draw[hrAmber, fill=white, line width=0.7pt, rounded corners=2pt] (\xx-0.66, 7.75) rectangle (\xx+0.66, 9.25);
+    \hrChipIcon{\xx}{8.75}{0.68}{hrAmber}{hrAmberFill}
+    \node[font=\scriptsize\bfseries, text=hrInk] at (\xx, 8.20) {Stage \idx};
+    \node[hrSub] at (\xx, 7.92) {\ly};
+  }
+  % Forward activation arrows (top) & Backward gradient arrows (bottom)
+  \foreach \xA/\xB in {8.22/8.58, 9.92/10.28, 11.62/11.98}{
+    \draw[hrFlowBlue, line width=0.85pt] (\xA, 8.85) -- (\xB, 8.85);
+    \draw[hrFlowAmber, densely dashed, line width=0.8pt] (\xB, 8.15) -- (\xA, 8.15);
+  }
+  \node[hrSub, text=hrBlue, anchor=south] at (10.10, 9.32) {forward micro-batch activations ($F_i$) $\longrightarrow$};
+  \node[hrSub, text=hrAmber, anchor=north] at (10.10, 7.62) {$\longleftarrow$ backward activation grads ($B_i$)};
+  \node[hrPillAmber, font=\scriptsize] at (10.10, 6.28) {P2P only: $O(bsh)$ per stage cut};
+
+  % --- Panel A3 (Right): Data Parallelism + ZeRO-1 Optimizer Sharding ---
+  \draw[hrTeal!70, fill=hrTealPale!45, line width=0.65pt, rounded corners=2.5pt] (13.98, 5.65) rectangle (20.15, 10.95);
+  \node[font=\footnotesize\bfseries, text=hrTeal, anchor=north west] at (14.16, 10.82) {3. Data Parallel (DP + ZeRO)};
+  \node[hrSub, text=hrTeal, anchor=north west] at (14.16, 10.42) {cross-replica gradient sync};
+
+  % Replica 0 & Replica 1 model columns
+  \node[hrCell, draw=hrTeal, fill=hrTealFill, text=hrTeal, font=\scriptsize\bfseries, minimum width=1.65cm, minimum height=0.55cm] (dp0) at (15.35, 9.15) {Replica 0 ($D_0$)};
+  \node[hrCell, draw=hrTeal, fill=hrTealFill, text=hrTeal, font=\scriptsize\bfseries, minimum width=1.65cm, minimum height=0.55cm] (dp1) at (18.78, 9.15) {Replica 1 ($D_1$)};
+
+  % Gradient AllReduce Ring between Replicas
+  \hrCyclicRing{17.06}{9.15}{0.38}{6}{hrTeal}{hrTealFill}
+  \node[font=\fontsize{5.5}{6}\selectfont\bfseries, text=hrTeal] at (17.06, 9.15) {$\nabla$};
+  \draw[hrDashTeal] (dp0.east) -- (16.64, 9.15);
+  \draw[hrDashTeal] (dp1.west) -- (17.48, 9.15);
+  \node[hrSub, text=hrTeal, anchor=north] at (17.06, 8.68) {bucketed AllReduce};
+
+  % ZeRO-1 Sharded Optimizer State Bar
+  \node[hrSub, anchor=south] at (17.06, 7.62) {ZeRO-1 optimizer shards (Adam)};
+  \node[hrCell, draw=hrTeal, fill=hrTealFill, text=hrTeal, font=\scriptsize, minimum width=1.55cm] (z0) at (15.52, 7.35) {$\text{Opt}_0$ ($1/N_d$)};
+  \node[hrCell, draw=hrViolet, fill=hrVioletFill, text=hrViolet, font=\scriptsize, minimum width=1.55cm, right=0pt of z0] (z1) {$\text{Opt}_1$ ($1/N_d$)};
+  \node[hrCell, draw=hrAmber, fill=hrAmberFill, text=hrAmber, font=\scriptsize, minimum width=1.55cm, right=0pt of z1] (z2) {$\text{Opt}_2$ ($1/N_d$)};
+  \draw[hrFlowTeal] (17.06, 8.38) -- (17.06, 7.98);
+
+  \node[hrPillGreen, font=\scriptsize] at (17.06, 6.28) {\hrCheck\ overlaps comm with backward};
+
+  % Divider between Topology (a) and 1F1B Gantt Schedule (b)
+  \draw[hrDivider, line width=0.6pt] (0.10, 5.38) -- (20.15, 5.38);
+
+  % ============================================================================
+  % BOTTOM HALF (b): 1F1B PIPELINE MICRO-BATCH SCHEDULE GANTT (y = 0.25 .. 5.15)
+  % ============================================================================
+  \node[font=\footnotesize\bfseries, text=hrInk, anchor=west] at (0.10, 5.05)
+    {(b) 1F1B Pipeline Micro-Batch Schedule ($p{=}4$ stages, $m{=}6$)};
+
+  % Phase brackets across top of Gantt (Warmup | Steady 1F1B | Cooldown)
+  \draw[hrBlue, line width=0.55pt] (2.60, 4.32) -- (2.60, 4.44) -- (6.72, 4.44) -- (6.72, 4.32);
+  \node[hrSub, text=hrBlue, anchor=south] at (4.66, 4.45) {warm-up};
+  \draw[hrTeal, line width=0.55pt] (6.82, 4.32) -- (6.82, 4.44) -- (14.48, 4.44) -- (14.48, 4.32);
+  \node[hrSub, text=hrTeal, anchor=south] at (10.65, 4.45) {steady-state 1F1B (bounded memory)};
+  \draw[hrAmber, line width=0.55pt] (14.58, 4.32) -- (14.58, 4.44) -- (19.65, 4.44) -- (19.65, 4.32);
+  \node[hrSub, text=hrAmber, anchor=south] at (17.12, 4.45) {cool-down};
+
+  % Stage Row Labels (y = 3.72, 2.94, 2.16, 1.38)
+  \node[hrLbl, font=\scriptsize\bfseries, anchor=east] at (2.42, 3.85) {Stage 0};
+  \node[hrLbl, font=\scriptsize\bfseries, anchor=east] at (2.42, 3.07) {Stage 1};
+  \node[hrLbl, font=\scriptsize\bfseries, anchor=east] at (2.42, 2.29) {Stage 2};
+  \node[hrLbl, font=\scriptsize\bfseries, anchor=east] at (2.42, 1.51) {Stage 3};
+
+  % Time grid background (15 slots, slot width = 1.14 cm, starting x = 2.60)
+  % Stage 0: F1 F2 F3 F4 B1 F5 B2 F6 B3 B4 B5 B6 (compact 1F1B!)
+  \foreach \t/\lbl/\st/\fl in {%
+    0/F1/hrBlue/hrBlueFill, 1/F2/hrBlue/hrBlueFill, 2/F3/hrBlue/hrBlueFill, 3/F4/hrBlue/hrBlueFill,%
+    4/B1/hrAmber/hrAmberFill, 5/F5/hrBlue/hrBlueFill, 6/B2/hrAmber/hrAmberFill, 7/F6/hrBlue/hrBlueFill,%
+    8/B3/hrAmber/hrAmberFill, 9/B4/hrAmber/hrAmberFill, 10/B5/hrAmber/hrAmberFill, 11/B6/hrAmber/hrAmberFill%
+  }{
+    \pgfmathsetmacro{\tx}{2.60 + \t*1.12}
+    \draw[\st, fill=\fl, line width=0.5pt, rounded corners=1pt] (\tx+0.04, 3.60) rectangle (\tx+1.06, 4.10);
+    \node[font=\scriptsize\bfseries, text=\st] at (\tx+0.55, 3.85) {\lbl};
+  }
+  % Stage 0 trailing bubble slots (hatched crimson!)
+  \foreach \t in {12, 13, 14}{
+    \pgfmathsetmacro{\tx}{2.60 + \t*1.12}
+    \draw[hrRed!65, pattern=north east lines, pattern color=hrRed!30, line width=0.45pt] (\tx+0.04, 3.60) rectangle (\tx+1.06, 4.10);
+  }
+
+  % Stage 1: bubble | F1 F2 F3 B1 F4 B2 F5 B3 F6 B4 B5 B6 | bubble bubble
+  \draw[hrRed!65, pattern=north east lines, pattern color=hrRed!30, line width=0.45pt] (2.64, 2.82) rectangle (3.66, 3.32);
+  \foreach \t/\lbl/\st/\fl in {%
+    1/F1/hrBlue/hrBlueFill, 2/F2/hrBlue/hrBlueFill, 3/F3/hrBlue/hrBlueFill,%
+    4/B1/hrAmber/hrAmberFill, 5/F4/hrBlue/hrBlueFill, 6/B2/hrAmber/hrAmberFill, 7/F5/hrBlue/hrBlueFill,%
+    8/B3/hrAmber/hrAmberFill, 9/F6/hrBlue/hrBlueFill, 10/B4/hrAmber/hrAmberFill, 11/B5/hrAmber/hrAmberFill, 12/B6/hrAmber/hrAmberFill%
+  }{
+    \pgfmathsetmacro{\tx}{2.60 + \t*1.12}
+    \draw[\st, fill=\fl, line width=0.5pt, rounded corners=1pt] (\tx+0.04, 2.82) rectangle (\tx+1.06, 3.32);
+    \node[font=\scriptsize\bfseries, text=\st] at (\tx+0.55, 3.07) {\lbl};
+  }
+  \foreach \t in {13, 14}{
+    \pgfmathsetmacro{\tx}{2.60 + \t*1.12}
+    \draw[hrRed!65, pattern=north east lines, pattern color=hrRed!30, line width=0.45pt] (\tx+0.04, 2.82) rectangle (\tx+1.06, 3.32);
+  }
+
+  % Stage 2: 2 bubbles | F1 F2 B1 F3 B2 F4 B3 F5 B4 F6 B5 B6 | bubble
+  \foreach \t in {0, 1}{
+    \pgfmathsetmacro{\tx}{2.60 + \t*1.12}
+    \draw[hrRed!65, pattern=north east lines, pattern color=hrRed!30, line width=0.45pt] (\tx+0.04, 2.04) rectangle (\tx+1.06, 2.54);
+  }
+  \foreach \t/\lbl/\st/\fl in {%
+    2/F1/hrBlue/hrBlueFill, 3/F2/hrBlue/hrBlueFill, 4/B1/hrAmber/hrAmberFill, 5/F3/hrBlue/hrBlueFill,%
+    6/B2/hrAmber/hrAmberFill, 7/F4/hrBlue/hrBlueFill, 8/B3/hrAmber/hrAmberFill, 9/F5/hrBlue/hrBlueFill,%
+    10/B4/hrAmber/hrAmberFill, 11/F6/hrBlue/hrBlueFill, 12/B5/hrAmber/hrAmberFill, 13/B6/hrAmber/hrAmberFill%
+  }{
+    \pgfmathsetmacro{\tx}{2.60 + \t*1.12}
+    \draw[\st, fill=\fl, line width=0.5pt, rounded corners=1pt] (\tx+0.04, 2.04) rectangle (\tx+1.06, 2.54);
+    \node[font=\scriptsize\bfseries, text=\st] at (\tx+0.55, 2.29) {\lbl};
+  }
+  \draw[hrRed!65, pattern=north east lines, pattern color=hrRed!30, line width=0.45pt] (2.60+14*1.12+0.04, 2.04) rectangle (2.60+14*1.12+1.06, 2.54);
+
+  % Stage 3: 3 bubbles | F1 B1 F2 B2 F3 B3 F4 B4 F5 B5 F6 B6
+  \foreach \t in {0, 1, 2}{
+    \pgfmathsetmacro{\tx}{2.60 + \t*1.12}
+    \draw[hrRed!65, pattern=north east lines, pattern color=hrRed!30, line width=0.45pt] (\tx+0.04, 1.26) rectangle (\tx+1.06, 1.76);
+  }
+  \foreach \t/\lbl/\st/\fl in {%
+    3/F1/hrBlue/hrBlueFill, 4/B1/hrAmber/hrAmberFill, 5/F2/hrBlue/hrBlueFill, 6/B2/hrAmber/hrAmberFill,%
+    7/F3/hrBlue/hrBlueFill, 8/B3/hrAmber/hrAmberFill, 9/F4/hrBlue/hrBlueFill, 10/B4/hrAmber/hrAmberFill,%
+    11/F5/hrBlue/hrBlueFill, 12/B5/hrAmber/hrAmberFill, 13/F6/hrBlue/hrBlueFill, 14/B6/hrAmber/hrAmberFill%
+  }{
+    \pgfmathsetmacro{\tx}{2.60 + \t*1.12}
+    \draw[\st, fill=\fl, line width=0.5pt, rounded corners=1pt] (\tx+0.04, 1.26) rectangle (\tx+1.06, 1.76);
+    \node[font=\scriptsize\bfseries, text=\st] at (\tx+0.55, 1.51) {\lbl};
+  }
+
+  % Bottom Time Axis + Quantitative Bubble / Memory Callout Legend
+  \draw[hrFlow] (2.60, 0.92) -- (19.65, 0.92) node[right, hrSub] {time};
+  \draw[hrRed!75, pattern=north east lines, pattern color=hrRed!35, line width=0.5pt] (2.65, 0.32) rectangle (3.35, 0.62);
+  \node[hrRejLbl, anchor=west] at (3.45, 0.47) {pipeline bubble $= \frac{p-1}{m+p-1}$};
+  \node[hrSub, text=hrGreen, font=\scriptsize\bfseries, anchor=east] at (19.65, 0.47)
+    {\hrCheck\ 1F1B caps activation memory at $O(p)$ (vs.\ GPipe $O(m)$)};
+
+\end{tikzpicture}
+\end{document}

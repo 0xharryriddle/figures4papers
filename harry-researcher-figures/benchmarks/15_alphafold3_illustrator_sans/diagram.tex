@@ -1,0 +1,173 @@
+% ==============================================================================
+% Benchmark 15: AlphaFold 3 Structure Prediction — Real Human Illustrator Style
+% Modeled on Nature MI / NeurIPS Adobe Illustrator schematics (like assets/ImmunoStruct)
+% STYLE 2: ml-illustrator-sans (Pure White, Black 0.85pt Outlines, Wide Block Arrows)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\usepackage[scaled=0.90]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\input{hr_styles.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % 1. LEFT: MULTI-MODAL INPUTS FLOATING DIRECTLY ON PURE WHITE (NO BOX CARDS!)
+  % ============================================================================
+  % Upper branch: Amino acid sequence strip (exact ImmunoStruct / RNAGenScape DNA!)
+  \node[font=\footnotesize\bfseries\sffamily, text=ilOliveTxt, anchor=south west] at (0.15, 7.62) {Protein / RNA Sequence};
+  \draw[ilBlack, fill=ilOlive, line width=0.8pt] (0.15, 7.05) rectangle (3.55, 7.52);
+  \node[font=\scriptsize\bfseries\ttfamily, text=ilBlack] at (1.85, 7.28) {M V L S P A D K T N};
+  \node[font=\fontsize{6.2}{7}\selectfont\sffamily, text=ilGray, anchor=north west] at (0.15, 6.96) {+ MSA profile \& templates};
+
+  % Middle branch: Small-Molecule Ligand 2D Graph (crisp black bonds, colored atoms!)
+  \node[font=\footnotesize\bfseries\sffamily, text=ilSkyTxt, anchor=south west] at (0.15, 5.45) {Ligand Graph};
+  \begin{scope}[shift={(1.72, 4.45)}, scale=0.82]
+    \draw[ilBlack, line width=0.95pt, line join=round]
+      (0:0.65) -- (60:0.65) -- (120:0.65) -- (180:0.65) -- (240:0.65) -- (300:0.65) -- cycle;
+    \draw[ilBlack, line width=0.55pt] (15:0.48) -- (45:0.48) (135:0.48) -- (165:0.48) (255:0.48) -- (285:0.48);
+    \draw[ilBlack, line width=0.9pt] (0:0.65) -- (1.28, 0.25) -- (1.78, -0.10);
+    \draw[ilBlack, line width=0.9pt] (180:0.65) -- (-1.22, -0.20);
+    \foreach \ang in {60, 120, 240, 300}{
+      \draw[ilBlack, fill=ilSky, line width=0.65pt] (\ang:0.65) circle (0.11);
+    }
+    \draw[ilBlack, fill=ilOlive, line width=0.7pt] (1.28, 0.25) circle (0.14);
+    \node[font=\fontsize{5.2}{5.8}\selectfont\bfseries\sffamily, text=ilBlack] at (1.28, 0.25) {N};
+    \draw[ilBlack, fill=ilRose, line width=0.7pt] (1.78, -0.10) circle (0.14);
+    \node[font=\fontsize{5.2}{5.8}\selectfont\bfseries\sffamily, text=ilBlack] at (1.78, -0.10) {O};
+    \draw[ilBlack, fill=ilButter, line width=0.7pt] (-1.22, -0.20) circle (0.14);
+    \node[font=\fontsize{5.2}{5.8}\selectfont\bfseries\sffamily, text=ilBlack] at (-1.22, -0.20) {F};
+  \end{scope}
+
+  % Lower branch: Chemical Properties / Atom Reference Conformer
+  \node[font=\footnotesize\bfseries\sffamily, text=ilButterTxt, anchor=south west] at (0.15, 2.38) {Atom Reference};
+  \draw[ilBlack, fill=ilButter, line width=0.8pt, rounded corners=4pt] (0.15, 1.55) rectangle (3.55, 2.30);
+  \node[font=\scriptsize\sffamily, text=ilBlack, align=center] at (1.85, 1.92) {Element, charge, chirality\\[-1pt]\& 3D conformer coords};
+
+  % Wide Outlined Illustrator Block-Arrows -> Input Embedder Trapezoid!
+  \ilBlockArrowH{3.68}{7.28}{4.45}{7.28}{ilOlive}
+  \ilBlockArrowH{3.68}{4.45}{4.45}{4.45}{ilSky}
+  \ilBlockArrowH{3.68}{1.92}{4.45}{1.92}{ilButter}
+
+  % Tapered Black-Outlined Input Embedder Trapezoid
+  \ilTrapezoid{4.52}{4.60}{1.28}{5.80}{3.40}{ilSky}{$\mathcal{F}_{\mathrm{in}}$}
+  \node[font=\footnotesize\bfseries\sffamily, text=ilSkyTxt, anchor=south] at (5.16, 7.62) {Embedder};
+
+  % Wide Block-Arrow into Pairformer Dashed Scope
+  \ilBlockArrowH{5.88}{4.60}{6.65}{4.60}{ilSky}
+
+  % ============================================================================
+  % 2. CENTER: PAIRFORMER TRUNK (THIN DASHED SCOPE ONLY — EXACT RNAGenScape DNA!)
+  % ============================================================================
+  \draw[ilBlack, densely dashed, line width=0.8pt, rounded corners=8pt] (6.72, 1.15) rectangle (12.88, 7.65);
+  \node[font=\footnotesize\bfseries\sffamily, text=ilOliveTxt, anchor=north] at (9.80, 1.02) {Pairformer Trunk ($\times 48$ blocks)};
+
+  % Single Representation Vertical Vector Bar (black outline, segmented olive)
+  \node[font=\scriptsize\bfseries\sffamily, text=ilOliveTxt, anchor=south] at (7.45, 6.72) {Single $s_i$};
+  \draw[ilBlack, fill=ilOlive, line width=0.8pt] (7.22, 2.55) rectangle (7.68, 6.62);
+  \foreach \yy in {3.35, 4.15, 4.95, 5.75}{
+    \draw[ilBlack, line width=0.45pt] (7.22, \yy) -- (7.68, \yy);
+  }
+
+  % 2D Pair Representation Heat-Matrix (crisp black outer border!)
+  \node[font=\scriptsize\bfseries\sffamily, text=ilSkyTxt, anchor=south] at (9.65, 6.72) {Pair $z_{ij}$ (2D geometry)};
+  \foreach \r in {0,...,5}{
+    \foreach \c in {0,...,5}{
+      \pgfmathtruncatemacro{\d}{abs(\r-\c)}
+      \pgfmathtruncatemacro{\op}{max(15, 92 - \d*16)}
+      \pgfmathtruncatemacro{\s}{\r+\c}
+      \ifnum\s=5\pgfmathtruncatemacro{\op}{max(\op, 62)}\fi
+      \fill[ilSkyTxt!\op!white] (8.38+\c*0.42, 4.12+\r*0.42) rectangle (8.78+\c*0.42, 4.52+\r*0.42);
+    }
+  }
+  \draw[ilBlack, line width=0.8pt] (8.38, 4.12) rectangle (10.90, 6.64);
+
+  % Bidirectional pair-biased coupling arrows between s_i and z_ij
+  \draw[<->, ilBlack, line width=0.75pt] (7.74, 5.38) -- (8.32, 5.38);
+
+  % Triangle Multiplicative Update Micro-Diagram tucked cleanly below Pair Matrix!
+  \begin{scope}[shift={(9.65, 2.48)}]
+    \draw[-{Stealth[length=3.5pt,width=2.6pt]}, ilBlack, line width=0.8pt] (-0.78,-0.45) -- (0,0.58);
+    \draw[-{Stealth[length=3.5pt,width=2.6pt]}, ilBlack, line width=0.8pt] (0,0.58) -- (0.78,-0.45);
+    \draw[-{Stealth[length=3.5pt,width=2.6pt]}, ilSkyTxt, line width=0.95pt] (-0.78,-0.45) -- (0.78,-0.45);
+    \draw[ilBlack, fill=ilButter, line width=0.7pt] (-0.78,-0.45) circle (0.14) (0,0.58) circle (0.14) (0.78,-0.45) circle (0.14);
+    \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilBlack] at (-0.78,-0.45) {$i$};
+    \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilBlack] at (0,0.58) {$k$};
+    \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilBlack] at (0.78,-0.45) {$j$};
+  \end{scope}
+  \node[font=\scriptsize\sffamily, text=ilGray, anchor=north] at (9.65, 1.85) {triangle update $z_{ij}{+}{=}a_{ik}b_{kj}$};
+  \draw[<->, ilBlack, line width=0.65pt] (9.65, 3.30) -- (9.65, 4.05);
+
+  % Attention MLP summary bar on right edge of Pairformer
+  \draw[ilBlack, fill=ilLilac, line width=0.8pt, rounded corners=3pt] (11.55, 2.55) rectangle (12.55, 6.62);
+  \node[rotate=90, font=\scriptsize\bfseries\sffamily, text=ilLilacTxt] at (12.05, 4.58) {Pair-Biased Attention + SwiGLU};
+  \draw[->, ilBlack, line width=0.75pt] (10.95, 5.38) -- (11.50, 5.38);
+
+  % Recycling Dashed Feedback Arrow Arching Cleanly Above Pairformer!
+  \draw[-{Stealth[length=4pt,width=3pt]}, ilRoseTxt, densely dashed, line width=0.85pt, rounded corners=4pt]
+    (12.05, 6.68) -- (12.05, 8.22) -- (7.45, 8.22) -- (7.45, 7.25);
+  \node[font=\scriptsize\itshape\sffamily, text=ilRoseTxt, fill=white, inner xsep=4pt] at (9.75, 8.22) {Recycling ($\times 3$)};
+
+  % Wide Outlined Block-Arrow -> Diffusion Decoder
+  \ilBlockArrowH{12.98}{4.60}{13.78}{4.60}{ilLilac}
+
+  % ============================================================================
+  % 3. RIGHT: ALL-ATOM DIFFUSION MODULE -> 3D COMPLEX & CONFIDENCE ON PURE WHITE
+  % ============================================================================
+  % Top: Noisy Atom Cloud x_T
+  \node[font=\footnotesize\bfseries\sffamily, text=ilRoseTxt, anchor=south] at (15.55, 7.62) {Gaussian Noise $x_T$};
+  \draw[ilBlack, densely dashed, fill=white, line width=0.65pt, rounded corners=4pt] (14.10, 6.08) rectangle (17.00, 7.52);
+  \foreach \px/\py/\fl in {%
+    14.48/7.18/ilOlive, 14.95/6.55/ilSky, 15.42/7.22/ilButter, 15.95/6.45/ilRose, 16.45/7.08/ilLilac,%
+    14.68/6.35/ilRose, 15.22/6.92/ilSky, 15.75/7.18/ilOlive, 16.32/6.52/ilButter, 16.68/7.22/ilSky%
+  }{
+    \draw[ilBlack, fill=\fl, line width=0.55pt] (\px,\py) circle (0.09);
+  }
+  \ilBlockArrowV{15.55}{6.02}{5.22}{ilRose}
+
+  % Center: Black-Outlined Diffusion Denoiser Trapezoid \Psi
+  \ilTrapezoid{13.95}{4.45}{3.20}{1.35}{1.35}{ilRose}{Diffusion Module $\Psi_\theta$\\[-1pt]\scriptsize direct atom coords ($t: T \to 0$)}
+
+  \ilBlockArrowV{15.55}{3.72}{2.95}{ilOlive}
+
+  % Bottom: Folded 3D Complex x_0 (smooth crisp ribbon + bound ligand!)
+  \draw[ilBlack, fill=white, line width=0.8pt, rounded corners=4pt] (14.10, 1.15) rectangle (17.00, 2.88);
+  \draw[ilBlack, line width=3.1pt, line cap=round]
+    (14.38, 1.55) .. controls (14.68, 2.75) and (15.12, 2.65) .. (15.32, 1.92)
+    .. controls (15.52, 1.28) and (15.88, 1.28) .. (16.18, 2.22)
+    .. controls (16.38, 2.75) and (16.65, 2.45) .. (16.75, 1.65);
+  \draw[ilSky, line width=1.65pt, line cap=round]
+    (14.38, 1.55) .. controls (14.68, 2.75) and (15.12, 2.65) .. (15.32, 1.92)
+    .. controls (15.52, 1.28) and (15.88, 1.28) .. (16.18, 2.22)
+    .. controls (16.38, 2.75) and (16.65, 2.45) .. (16.75, 1.65);
+  \begin{scope}[shift={(15.88, 1.65)}, scale=0.48]
+    \draw[ilBlack, fill=ilRose, line width=0.9pt]
+      (0:0.62) -- (60:0.62) -- (120:0.62) -- (180:0.62) -- (240:0.62) -- (300:0.62) -- cycle;
+  \end{scope}
+  \node[font=\footnotesize\bfseries\sffamily, text=ilBlack, anchor=north] at (15.55, 1.05) {3D Complex $x_0$};
+
+  % Far Right: Confidence Head (PAE + pLDDT floating cleanly on white!)
+  \ilBlockArrowH{17.12}{2.02}{17.85}{2.02}{ilButter}
+  \node[font=\footnotesize\bfseries\sffamily, text=ilBlack, anchor=south] at (19.05, 5.45) {Confidence};
+  % PAE 4x4 matrix
+  \foreach \r in {0,...,3}{
+    \foreach \c in {0,...,3}{
+      \pgfmathtruncatemacro{\blk}{(\r<2 && \c<2) || (\r>=2 && \c>=2) ? 80 : 18}
+      \fill[ilOliveTxt!\blk!white] (18.18+\c*0.42, 3.62+\r*0.42) rectangle (18.58+\c*0.42, 4.02+\r*0.42);
+    }
+  }
+  \draw[ilBlack, line width=0.75pt] (18.18, 3.62) rectangle (19.86, 5.30);
+  \node[font=\scriptsize\sffamily, text=ilGray, anchor=north] at (19.02, 3.55) {PAE (\AA)};
+
+  % pLDDT horizontal bar with crisp black outline
+  \fill[ilRose] (18.18, 2.22) rectangle (18.60, 2.58);
+  \fill[ilButter] (18.60, 2.22) rectangle (19.02, 2.58);
+  \fill[ilSky] (19.02, 2.22) rectangle (19.44, 2.58);
+  \fill[ilSkyTxt!75] (19.44, 2.22) rectangle (19.86, 2.58);
+  \draw[ilBlack, line width=0.7pt] (18.18, 2.22) rectangle (19.86, 2.58);
+  \node[font=\fontsize{6}{6.6}\selectfont\sffamily, text=ilBlack, anchor=north] at (19.02, 2.15) {pLDDT (50--100)};
+  \node[font=\scriptsize\sffamily, text=ilOliveTxt, anchor=north] at (19.02, 1.58) {\hrCheck\ ipTM / pTM};
+
+\end{tikzpicture}
+\end{document}

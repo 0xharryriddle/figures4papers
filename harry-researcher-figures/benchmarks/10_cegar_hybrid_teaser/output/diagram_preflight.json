@@ -1,0 +1,78 @@
+{
+  "source": "benchmarks/10_cegar_hybrid_teaser/diagram.tex",
+  "output_dir": "benchmarks/10_cegar_hybrid_teaser/output",
+  "compile_ok": true,
+  "pdflatex_rc": 0,
+  "log_audit": {
+    "errors": [],
+    "overfull_hbox": 0,
+    "undefined_refs": 0
+  },
+  "target_width_in": 7.0,
+  "svg_ok": true,
+  "png_ok": true,
+  "gray_png_ok": true,
+  "geometry": {
+    "pages": 1,
+    "width_pt": 583.403,
+    "height_pt": 223.478,
+    "width_in": 8.103,
+    "height_in": 3.104,
+    "width_cm": 20.58,
+    "height_cm": 7.88,
+    "aspect_ratio": 2.611
+  },
+  "text_geometry_audit": {
+    "available": true,
+    "word_count": 138,
+    "overlap_count": 0,
+    "overlaps": [],
+    "margin_clip_count": 0,
+    "margin_clips": []
+  },
+  "pixels": {
+    "png_size_px": [
+      2431,
+      932
+    ]
+  },
+  "source_audit": {
+    "style": "ieee-tikz-serif",
+    "palette": "okabe-ito-pub",
+    "total_domain_primitives": 8,
+    "unique_primitive_types": 7,
+    "primitive_breakdown": {
+      "\\hrMerkleTree": 1,
+      "\\hrCfgDag": 1,
+      "\\hrMiniAutomaton": 1,
+      "\\hrCnfGrid": 1,
+      "\\includegraphics": 1,
+      "hrHex": 1,
+      "hrPill": 2
+    },
+    "plain_generic_boxes": 0,
+    "drop_shadow_violations": 0,
+    "long_prose_warnings": [],
+    "min_native_micro_pt": 7.0,
+    "body_native_pt": 8.0
+  },
+  "print_legibility": {
+    "scale_factor_at_target_width": 0.864,
+    "estimated_body_print_pt": 6.91,
+    "estimated_micro_print_pt": 6.05,
+    "body_legibility_ok": true
+  },
+  "gates": {
+    "compile_clean": true,
+    "single_page": true,
+    "no_overfull_hbox": true,
+    "zero_text_overlaps": true,
+    "zero_margin_clips": true,
+    "no_drop_shadows": true,
+    "no_long_prose_boxes": true,
+    "rich_domain_primitives": true,
+    "body_print_legible": true,
+    "color_and_gray_rendered": true
+  },
+  "gates_passed": true
+}

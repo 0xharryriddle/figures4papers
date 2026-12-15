@@ -1,0 +1,132 @@
+% ==============================================================================
+% Benchmark 12: Confidential Computing TEE (Intel TDX / AMD SEV-SNP) Onion Rings
+% Reference: Intel TDX Module Spec / AMD SEV-SNP Whitepaper (2020-2024)
+% Archetype J: Concentric Defense-in-Depth Security Rings + Remote Attestation
+% Palette: nature-editorial (Deep Cobalt, Sage Emerald, Ochre, Terracotta, Plum)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\hrUsePalette{nature-editorial}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+\input{hr_microviz.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % 1. CONCENTRIC 4-RING DEFENSE-IN-DEPTH ONION (center = (6.65, 5.75))
+  % ============================================================================
+  % Ring 4 (Outermost): Untrusted Cloud Host / Hypervisor (outside TCB)
+  \draw[hrSlate, densely dashed, fill=hrSlateFill!50, line width=0.75pt]
+    (6.65, 5.75) ellipse (5.75 and 4.92);
+  \node[font=\footnotesize\bfseries, text=hrSlate, fill=hrSlateFill!50, inner xsep=3pt] at (6.65, 10.12) {Untrusted Cloud Host \& Hypervisor};
+
+  % Ring 3: IOMMU + Reverse Map Table (RMP / Secure EPT)
+  \draw[hrAmber, fill=hrAmberPale!75, line width=0.8pt]
+    (6.65, 5.75) ellipse (4.62 and 3.85);
+  \node[font=\footnotesize\bfseries, text=hrAmber, fill=hrAmberPale!75, inner xsep=3pt] at (6.65, 9.04) {IOMMU + RMP / Secure EPT};
+
+  % Ring 2: Hardware Memory Encryption Engine (AES-256-XTS + Integrity Tree)
+  \draw[hrTeal, fill=hrTealPale!85, line width=0.85pt]
+    (6.65, 5.75) ellipse (3.42 and 2.82);
+  \node[font=\footnotesize\bfseries, text=hrTeal, fill=hrTealPale!85, inner xsep=3pt] at (6.65, 7.98) {AES-256-XTS + Merkle Integrity};
+
+  % Ring 1 (Innermost TCB): Silicon Root of Trust + Confidential VM Guest
+  \draw[hrBlue, fill=white, line width=1.05pt]
+    (6.65, 5.75) ellipse (2.22 and 1.78);
+  \node[font=\footnotesize\bfseries, text=hrBlue] at (6.65, 6.72) {Hardware TCB (Guest VM)};
+
+  % Micro-Visualizations INSIDE the Innermost TCB Core!
+  \hrChipIcon{5.42}{5.68}{0.92}{hrBlue}{hrBlueFill}
+  \node[hrSub, text=hrBlue, anchor=north] at (5.42, 5.22) {CPU die};
+
+  % Fused Measurement Register Strip (MRTD | RTMR) + Silicon Attestation Key
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, text=hrBlue, font=\fontsize{6}{6.5}\selectfont\bfseries, minimum width=0.82cm, minimum height=0.34cm] (mr1) at (6.68, 5.96) {\texttt{MRTD}};
+  \node[hrCell, draw=hrTeal, fill=hrTealFill, text=hrTeal, font=\fontsize{6}{6.5}\selectfont\bfseries, minimum width=0.82cm, minimum height=0.34cm, right=0pt of mr1] (mr2) {\texttt{RTMR}};
+  \hrKeyIcon{7.05}{5.16}{0.92}{hrAmber}
+  \node[hrSub, text=hrAmber, anchor=west] at (7.38, 5.16) {$\text{sk}_{\mathrm{hw}}$};
+
+  % Miniature Merkle Integrity Tree icon embedded on Ring 2 (bottom-left of Ring 2)
+  \hrMerkleTree{4.42}{4.22}{0.52}{2}{hrTeal}{hrTealFill}
+  % Miniature RMP page-table strip cleanly inside Ring 3 (zero bottom arc overlap!)
+  \hrGateSieveH{5.45}{2.46}{2.40}{0.30}{6}{hrAmber}{hrAmberFill}
+  \node[hrSub, text=hrAmber, anchor=north] at (6.65, 2.42) {RMP page table};
+
+  % ============================================================================
+  % 2. FOUR RADIAL ADVERSARIAL ATTACK VECTORS STOPPED AT EXACT RINGS!
+  % ============================================================================
+  % Attack 1 (Top-Left): Malicious Hypervisor Page Remap -> stopped ON Ring 3 (RMP)!
+  \hrFuzzerIcon{0.65}{9.45}{0.82}
+  \node[hrRejLbl, anchor=north, align=center] at (0.65, 9.05) {host OS\\remap};
+  \draw[hrReject, line width=0.95pt] (1.08, 9.22) -- (2.92, 8.10);
+  \node[circle, draw=hrRed, fill=hrRedFill, inner sep=1pt, font=\scriptsize] at (2.98, 8.06) {\hrCross};
+
+  % Attack 2 (Mid-Left): Rogue PCIe DMA Spoof -> stopped ON Ring 3 (IOMMU)!
+  \node[hrRejLbl, anchor=east, align=right] at (0.72, 5.75) {PCIe DMA\\spoof};
+  \draw[hrReject, line width=0.95pt] (0.78, 5.75) -- (1.96, 5.75);
+  \node[circle, draw=hrRed, fill=hrRedFill, inner sep=1pt, font=\scriptsize] at (2.04, 5.75) {\hrCross};
+
+  % Attack 3 (Bottom-Left): Cold-Boot DRAM Snooping -> stopped ON Ring 2 (AES-XTS)!
+  \hrFuzzerIcon{0.65}{2.35}{0.82}
+  \node[hrRejLbl, anchor=north, align=center] at (0.65, 1.95) {cold-boot\\DRAM};
+  \draw[hrReject, line width=0.95pt] (1.12, 2.58) -- (3.85, 3.98);
+  \node[circle, draw=hrRed, fill=hrRedFill, inner sep=1pt, font=\scriptsize] at (3.92, 4.02) {\hrCross};
+
+  % Attack 4 (Bottom): Hypervisor Ciphertext Replay -> stopped ON Ring 2 (Integrity)!
+  \node[hrRejLbl, anchor=north] at (9.85, 0.72) {\hrCross\ ciphertext tamper / replay};
+  \draw[hrReject, line width=0.95pt] (9.55, 0.85) -- (8.38, 3.32);
+  \node[circle, draw=hrRed, fill=hrRedFill, inner sep=1pt, font=\scriptsize] at (8.34, 3.40) {\hrCross};
+
+  % ============================================================================
+  % 3. RIGHT SIDE: REMOTE ATTESTATION QUOTE & SECRET PROVISIONING (x = 13.0 .. 19.3)
+  % ============================================================================
+  \node[font=\footnotesize\bfseries, text=hrInk, anchor=south] at (16.15, 10.02) {Remote Attestation \& Provisioning};
+
+  % Attestation Quote Wire Packet exiting Silicon Core -> Verifier!
+  \node[hrSub, text=hrBlue, anchor=south] at (15.55, 8.78) {signed hardware quote};
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, text=hrBlue, font=\fontsize{6}{6.5}\selectfont\bfseries, minimum width=0.92cm] (q1) at (14.12, 8.48) {\texttt{MRTD}};
+  \node[hrCell, draw=hrTeal, fill=hrTealFill, text=hrTeal, font=\fontsize{6}{6.5}\selectfont\bfseries, minimum width=0.92cm, right=0pt of q1] (q2) {\texttt{RTMR}};
+  \node[hrCell, draw=hrSlate, fill=hrSlateFill, font=\fontsize{6}{6.5}\selectfont, minimum width=0.88cm, right=0pt of q2] (q3) {\texttt{nonce}};
+  \node[hrCell, draw=hrAmber, fill=hrAmberFill, text=hrAmber, font=\fontsize{6}{6.5}\selectfont\bfseries, minimum width=0.78cm, right=0pt of q3] (q4) {$\sigma_{\mathrm{hw}}$};
+
+  % Quote path arching cleanly out of Innermost Core across untrusted rings!
+  \draw[hrFlowBlue, line width=0.95pt, rounded corners=4pt]
+    (7.92, 6.18) -- (12.68, 6.18) |- (q1.west);
+  \node[hrSub, text=hrBlue, fill=white, inner xsep=2pt] at (11.15, 6.42) {quote};
+
+  % Vendor Silicon Root CA Tree above Verifier Card
+  \hrMerkleTree{18.35}{8.15}{0.62}{3}{hrAmber}{hrAmberFill}
+  \node[hrSub, text=hrAmber, anchor=south] at (18.35, 8.92) {Vendor CA};
+
+  % Relying Party Verifier Folded-Corner Contract Card
+  \hrContractCard{14.35}{4.35}{3.65}{2.75}{hrInk}{white}{Relying Party Verifier}{%
+    \hrCheck\ silicon CA chain valid\\
+    \hrCheck\ fresh challenge \texttt{nonce}\\
+    \hrCheck\ \texttt{MRTD/RTMR} allowlist\\
+    \hrCheck\ TCB patch level $\ge v_{\min}$\\
+    \hrCheck\ debug mode disabled}
+
+  \draw[hrFlowAmber] (q4.south) -- (16.82, 7.15);
+  \draw[hrDashAmber, rounded corners=3pt] (18.35, 8.08) |- (18.02, 6.65);
+
+  % Rejected stale/debug enclave spur
+  \draw[hrReject] (18.05, 4.95) -- (18.85, 4.95) node[below, hrRejLbl, xshift=-0.12cm] {\hrCross\ abort};
+
+  % Secret / Weights Provisioning Return Path (label cleanly BELOW TLS shield, zero crossing!)
+  \hrTlsShield{14.25}{2.65}{0.95}
+  \node[hrSub, text=hrGreen, anchor=north] at (14.25, 2.22) {attested TLS};
+  \draw[hrFlowGreen, line width=1.0pt, rounded corners=4pt]
+    (16.18, 4.32) |- (14.58, 2.65);
+  \draw[hrFlowGreen, line width=1.05pt, rounded corners=4pt]
+    (13.92, 2.65) -| (12.68, 5.25) -- (8.84, 5.25);
+  \node[hrPillGreen, font=\scriptsize] at (11.55, 2.65) {release keys / model};
+
+  % Bottom Trust Legend
+  \node[hrSub, text=hrSlate, anchor=west] at (0.25, 0.35)
+    {TCB boundary = \textbf{CPU silicon + guest VM only} (hypervisor, host OS, DRAM bus \& PCIe fully untrusted)};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,120 @@
+% ==============================================================================
+% hr_tokens.tex — Master Visual Grammar, Palette, Typography & Styles
+% Part of harry-researcher-figures (Anti-Slop System Architecture Diagrams)
+% ==============================================================================
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tgtermes}       % Publication-grade Times serif (IEEE/ACM/CCS/S&P match)
+\usepackage{pifont}         % Crisp native vector check (\ding{51}) & cross (\ding{55})
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  calc,
+  fit,
+  backgrounds,
+  shapes.geometric,
+  decorations.pathreplacing,
+  patterns
+}
+
+% --- Semantic Color Palette (Desaturated Academic Tones on Pure White) ---
+\definecolor{hrInk}{HTML}{1E293B}
+\definecolor{hrSlate}{HTML}{334155}
+\definecolor{hrSlateFill}{HTML}{F1F5F9}
+\definecolor{hrGray}{HTML}{64748B}
+\definecolor{hrGrayLight}{HTML}{94A3B8}
+\definecolor{hrDivider}{HTML}{CBD5E1}
+\definecolor{hrGridLine}{HTML}{E2E8F0}
+
+\definecolor{hrBlue}{HTML}{1D4E89}
+\definecolor{hrBlueMid}{HTML}{4A7BB7}
+\definecolor{hrBlueFill}{HTML}{DCE8F7}
+\definecolor{hrBluePale}{HTML}{EEF4FC}
+
+\definecolor{hrTeal}{HTML}{116A5B}
+\definecolor{hrTealMid}{HTML}{3B9B87}
+\definecolor{hrTealFill}{HTML}{D7EFE9}
+\definecolor{hrTealPale}{HTML}{EDF8F5}
+
+\definecolor{hrAmber}{HTML}{B45309}
+\definecolor{hrAmberMid}{HTML}{D97706}
+\definecolor{hrAmberFill}{HTML}{FDEBD0}
+\definecolor{hrAmberPale}{HTML}{FEF5E7}
+
+\definecolor{hrRed}{HTML}{B91C1C}
+\definecolor{hrRedMid}{HTML}{DC2626}
+\definecolor{hrRedFill}{HTML}{FDE2E2}
+\definecolor{hrRedPale}{HTML}{FEF2F2}
+
+\definecolor{hrGreen}{HTML}{15803D}
+\definecolor{hrGreenMid}{HTML}{22A052}
+\definecolor{hrGreenFill}{HTML}{DCFCE7}
+\definecolor{hrGreenPale}{HTML}{F0FDF4}
+
+\definecolor{hrViolet}{HTML}{6D28D9}
+\definecolor{hrVioletFill}{HTML}{EDE9FE}
+
+% Load Multi-Palette System (6 academic palettes + extended accents via \hrUsePalette{...})
+\input{hr_palettes.tex}
+
+% --- Arrow & Stroke Hierarchy (with smooth rounded elbows for natural bundling) ---
+\tikzset{
+  >=Stealth,
+  hrFlow/.style={-{Stealth[length=4.0pt, width=2.8pt]}, line width=0.8pt, draw=hrInk},
+  hrFlowBlue/.style={-{Stealth[length=4.0pt, width=2.8pt]}, line width=0.8pt, draw=hrBlue},
+  hrFlowTeal/.style={-{Stealth[length=4.0pt, width=2.8pt]}, line width=0.8pt, draw=hrTeal},
+  hrFlowAmber/.style={-{Stealth[length=4.0pt, width=2.8pt]}, line width=0.8pt, draw=hrAmber},
+  hrFlowGreen/.style={-{Stealth[length=4.0pt, width=2.8pt]}, line width=0.8pt, draw=hrGreen},
+  hrFlowRed/.style={-{Stealth[length=4.0pt, width=2.8pt]}, line width=0.8pt, draw=hrRed},
+  hrDash/.style={-{Stealth[length=3.5pt, width=2.5pt]}, densely dashed, line width=0.65pt, draw=hrSlate},
+  hrDashBlue/.style={-{Stealth[length=3.5pt, width=2.5pt]}, densely dashed, line width=0.65pt, draw=hrBlue},
+  hrDashTeal/.style={-{Stealth[length=3.5pt, width=2.5pt]}, densely dashed, line width=0.65pt, draw=hrTeal},
+  hrDashAmber/.style={-{Stealth[length=3.5pt, width=2.5pt]}, densely dashed, line width=0.65pt, draw=hrAmber},
+  hrDashGreen/.style={-{Stealth[length=3.5pt, width=2.5pt]}, densely dashed, line width=0.65pt, draw=hrGreen},
+  hrReject/.style={-{Stealth[length=3.5pt, width=2.5pt]}, densely dashed, line width=0.68pt, draw=hrRed},
+  hrWire/.style={densely dashed, line width=0.55pt, draw=hrGray},
+  % --- Ontological Shape Grammar ---
+  hrHex/.style={
+    regular polygon, regular polygon sides=6,
+    minimum size=0.66cm, inner sep=0.5pt,
+    line width=0.75pt, font=\footnotesize\bfseries, align=center
+  },
+  hrOp/.style={
+    circle, minimum size=0.38cm, inner sep=0pt,
+    line width=0.65pt, font=\footnotesize, align=center, fill=white
+  },
+  hrCell/.style={
+    rectangle, draw=hrSlate, line width=0.55pt,
+    minimum height=0.44cm, inner xsep=3.4pt, inner ysep=1.4pt,
+    font=\footnotesize, text=hrInk, fill=white
+  },
+  hrPill/.style={
+    rectangle, rounded corners=2.4pt,
+    draw=hrSlate, fill=hrSlateFill, line width=0.6pt,
+    minimum height=0.42cm, inner xsep=5.0pt, inner ysep=1.6pt,
+    font=\footnotesize, text=hrInk
+  },
+  hrPillGreen/.style={
+    hrPill, draw=hrGreen, fill=hrGreenFill, text=hrGreen, font=\footnotesize\bfseries
+  },
+  hrPillRed/.style={
+    hrPill, draw=hrRed, fill=hrRedFill, text=hrRed
+  },
+  hrPillAmber/.style={
+    hrPill, draw=hrAmber, fill=hrAmberFill, text=hrAmber
+  },
+  hrCircNum/.style={
+    circle, draw=hrSlate, fill=white, line width=0.55pt,
+    minimum size=0.38cm, inner sep=0pt, font=\scriptsize\bfseries, text=hrInk
+  },
+  hrLbl/.style={font=\footnotesize, text=hrInk, inner sep=1.2pt},
+  hrSub/.style={font=\scriptsize, text=hrGray, inner sep=1pt},
+  hrMath/.style={font=\footnotesize, text=hrInk, inner sep=1pt},
+  hrRejLbl/.style={font=\scriptsize, text=hrRed, inner sep=1pt}
+}
+
+% --- Inline Crisp Native Vector Check & Cross Glyphs (Zero Nested-TikZ Inheritance) ---
+\newcommand{\hrCheck}{\textcolor{hrGreen}{\ding{51}}}
+\newcommand{\hrCross}{\textcolor{hrRed}{\ding{55}}}

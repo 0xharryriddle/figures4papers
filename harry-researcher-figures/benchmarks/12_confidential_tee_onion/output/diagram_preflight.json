@@ -1,0 +1,79 @@
+{
+  "source": "benchmarks/12_confidential_tee_onion/diagram.tex",
+  "output_dir": "benchmarks/12_confidential_tee_onion/output",
+  "compile_ok": true,
+  "pdflatex_rc": 0,
+  "log_audit": {
+    "errors": [],
+    "overfull_hbox": 0,
+    "undefined_refs": 0
+  },
+  "target_width_in": 7.0,
+  "svg_ok": true,
+  "png_ok": true,
+  "gray_png_ok": true,
+  "geometry": {
+    "pages": 1,
+    "width_pt": 563.755,
+    "height_pt": 305.017,
+    "width_in": 7.83,
+    "height_in": 4.236,
+    "width_cm": 19.89,
+    "height_cm": 10.76,
+    "aspect_ratio": 1.848
+  },
+  "text_geometry_audit": {
+    "available": true,
+    "word_count": 112,
+    "overlap_count": 0,
+    "overlaps": [],
+    "margin_clip_count": 0,
+    "margin_clips": []
+  },
+  "pixels": {
+    "png_size_px": [
+      2349,
+      1271
+    ]
+  },
+  "source_audit": {
+    "style": "ieee-tikz-serif",
+    "palette": "nature-editorial",
+    "total_domain_primitives": 10,
+    "unique_primitive_types": 8,
+    "primitive_breakdown": {
+      "\\hrGateSieve[HV]": 1,
+      "\\hrChipIcon": 1,
+      "\\hrTlsShield": 1,
+      "\\hrMerkleTree": 2,
+      "\\hrContractCard": 1,
+      "\\hrFuzzerIcon": 2,
+      "\\hrKeyIcon": 1,
+      "hrPill": 1
+    },
+    "plain_generic_boxes": 0,
+    "drop_shadow_violations": 0,
+    "long_prose_warnings": [],
+    "min_native_micro_pt": 6.0,
+    "body_native_pt": 8.0
+  },
+  "print_legibility": {
+    "scale_factor_at_target_width": 0.894,
+    "estimated_body_print_pt": 7.15,
+    "estimated_micro_print_pt": 5.36,
+    "body_legibility_ok": true
+  },
+  "gates": {
+    "compile_clean": true,
+    "single_page": true,
+    "no_overfull_hbox": true,
+    "zero_text_overlaps": true,
+    "zero_margin_clips": true,
+    "no_drop_shadows": true,
+    "no_long_prose_boxes": true,
+    "rich_domain_primitives": true,
+    "body_print_legible": true,
+    "color_and_gray_rendered": true
+  },
+  "gates_passed": true
+}

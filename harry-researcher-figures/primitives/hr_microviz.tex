@@ -1,0 +1,190 @@
+% ==============================================================================
+% hr_microviz.tex — High-Fidelity Domain Micro-Visualizations (Zero Plain Boxes!)
+% Replaces generic text rectangles (Chunks, Analyzers, Automata, Kernels, ROB,
+% Sharded Weights, Protocol Topologies, Concentric Security Rings) with true
+% isomorphic micro-diagrams.
+% Requires: hr_tokens.tex
+% ==============================================================================
+
+% --- 1. Sliding-Window Document Chunks (Real Text Lines + Translucent Windows + Overlap Hatch!) ---
+% \hrTextChunks{x}{y}{w}{h}{stroke}{fill}{overlapColor}
+\newcommand{\hrTextChunks}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    % Continuous source document strip containing miniature horizontal text-line strokes
+    \draw[hrSlate!60, fill=white, line width=0.5pt, rounded corners=1pt] (0, 0.28) rectangle (#3, 0.28+#4);
+    % Miniature text lines inside document strip (varied realistic lengths!)
+    \foreach \tx/\tw/\ty in {
+      0.10/0.34/0.76, 0.50/0.46/0.76, 1.02/0.30/0.76, 1.38/0.52/0.76, 1.96/0.40/0.76, 2.42/0.45/0.76, 2.94/0.38/0.76,
+      0.10/0.52/0.50, 0.68/0.32/0.50, 1.06/0.48/0.50, 1.60/0.36/0.50, 2.02/0.46/0.50, 2.54/0.34/0.50, 2.94/0.42/0.50,
+      0.10/0.28/0.24, 0.44/0.56/0.24, 1.06/0.38/0.24, 1.50/0.44/0.24, 2.00/0.34/0.24, 2.40/0.54/0.24, 3.00/0.32/0.24%
+    }{
+      \pgfmathsetmacro{\px}{\tx*#3/3.45}
+      \pgfmathsetmacro{\pw}{\tw*#3/3.45}
+      \pgfmathsetmacro{\py}{0.28 + \ty*#4}
+      \draw[hrGray!80, line width=0.95pt, line cap=round] (\px,\py) -- (\px+\pw,\py);
+    }
+    % Hatched overlap zones between c1/c2 and c2/c3!
+    \fill[pattern=north east lines, pattern color=#7!55] (0.28*#3, 0.28) rectangle (0.40*#3, 0.28+#4);
+    \fill[pattern=north east lines, pattern color=#7!55] (0.60*#3, 0.28) rectangle (0.72*#3, 0.28+#4);
+    % Translucent sliding window frames (c1 top bracket, c2 bottom bracket, c3 top bracket)
+    \draw[#5, fill=#6, fill opacity=0.35, line width=0.7pt, rounded corners=0.8pt] (0.02*#3, 0.26) rectangle (0.40*#3, 0.30+#4);
+    \draw[#5, fill=#6, fill opacity=0.28, line width=0.7pt, rounded corners=0.8pt] (0.28*#3, 0.22) rectangle (0.72*#3, 0.26+#4);
+    \draw[#5, fill=#6, fill opacity=0.35, line width=0.7pt, rounded corners=0.8pt] (0.60*#3, 0.26) rectangle (0.98*#3, 0.30+#4);
+    % Bracket ticks & crisp micro labels (c1, c2, c3, delta overlap)
+    \node[font=\fontsize{6}{6.5}\selectfont\bfseries, text=#5, anchor=south] at (0.18*#3, 0.32+#4) {$c_1$};
+    \node[font=\fontsize{6}{6.5}\selectfont\bfseries, text=#5, anchor=north] at (0.50*#3, 0.20) {$c_2$};
+    \node[font=\fontsize{6}{6.5}\selectfont\bfseries, text=#5, anchor=south] at (0.82*#3, 0.32+#4) {$c_3$};
+    \draw[<->, #7, line width=0.55pt] (0.28*#3, 0.35+#4) -- (0.40*#3, 0.35+#4);
+    \node[font=\fontsize{5.8}{6.4}\selectfont, text=#7, anchor=south] at (0.34*#3, 0.37+#4) {$\delta$};
+  \end{scope}
+}
+
+% --- 2. BM25 Term-Frequency Sparkline + Stemmer Funnel Micro-Diagram ---
+% \hrTfidfSpark{x}{y}{w}{h}{stroke}{fill}
+\newcommand{\hrTfidfSpark}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    % Frame-free mini TF-IDF Zipfian bar spectrum
+    \draw[hrSlate, line width=0.55pt] (0,0) -- (#3,0) (0,0) -- (0,#4);
+    \foreach \bh [count=\i] in {0.92, 0.72, 0.56, 0.42, 0.30, 0.22, 0.14}{
+      \pgfmathsetmacro{\bx}{0.06*#3 + (\i-1)*0.128*#3}
+      \pgfmathsetmacro{\bw}{0.095*#3}
+      \draw[#5, fill=#6, line width=0.45pt] (\bx, 0) rectangle (\bx+\bw, \bh*#4);
+    }
+    % Zipf decay trendline over bars
+    \draw[#5, line width=0.7pt, densely dashed]
+      (0.11*#3, 0.94*#4) .. controls (0.32*#3, 0.52*#4) and (0.58*#3, 0.28*#4) .. (0.90*#3, 0.16*#4);
+  \end{scope}
+}
+
+% --- 3. Quotient Automaton Micro-Diagram (for Abstract Models / FSMs) ---
+% \hrMiniAutomaton{x}{y}{scale}{stroke}{fill}
+\newcommand{\hrMiniAutomaton}[5]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[#4, fill=#5, line width=0.6pt] (-0.55, 0) circle (0.16);
+    \draw[#4, fill=white, line width=0.6pt] (0.0, 0.36) circle (0.16);
+    \draw[#4, fill=white, line width=0.6pt] (0.55, 0) circle (0.16);
+    \draw[-{Stealth[length=2.6pt,width=1.8pt]}, #4, line width=0.55pt] (-0.42, 0.10) -- (-0.13, 0.28);
+    \draw[-{Stealth[length=2.6pt,width=1.8pt]}, #4, line width=0.55pt] (0.13, 0.28) -- (0.42, 0.10);
+    \draw[-{Stealth[length=2.6pt,width=1.8pt]}, #4, line width=0.55pt] (0.40, -0.06) to[bend left=22] (-0.40, -0.06);
+    \node[font=\fontsize{5.2}{5.8}\selectfont, text=#4] at (-0.55, 0) {$s_0$};
+    \node[font=\fontsize{5.2}{5.8}\selectfont, text=#4] at (0.0, 0.36) {$s_1$};
+    \node[font=\fontsize{5.2}{5.8}\selectfont, text=#4] at (0.55, 0) {$s_2$};
+  \end{scope}
+}
+
+% --- 4. CNF Clause Matrix Micro-Diagram (for SMT / SAT Solvers) ---
+% \hrCnfGrid{x}{y}{w}{h}{stroke}{fill}
+\newcommand{\hrCnfGrid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\cw}{#3/4}
+    \pgfmathsetmacro{\ch}{#4/3}
+    \foreach \r/\c/\sym/\fl in {%
+      0/0/$+$/#6, 0/1/$-$/hrRedFill, 0/2/$\cdot$/white, 0/3/$+$/#6,%
+      1/0/$\cdot$/white, 1/1/$+$/#6, 1/2/$-$/hrRedFill, 1/3/$\cdot$/white,%
+      2/0/$-$/hrRedFill, 2/1/$\cdot$/white, 2/2/$+$/#6, 2/3/$-$/hrRedFill%
+    }{
+      \draw[#5!75, fill=\fl, line width=0.38pt] (\c*\cw, \r*\ch) rectangle (\c*\cw+\cw, \r*\ch+\ch);
+      \node[font=\fontsize{5.2}{5.8}\selectfont, text=hrInk] at (\c*\cw+0.5*\cw, \r*\ch+0.5*\ch) {\sym};
+    }
+    \draw[#5, line width=0.6pt] (0,0) rectangle (#3,#4);
+  \end{scope}
+}
+
+% --- 5. Circular Reorder Buffer (ROB) Ring with Head/Tail Pointers (Hardware Arch!) ---
+% \hrRobRing{x}{y}{rOut}{rIn}{stroke}{fill}
+\newcommand{\hrRobRing}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    % Draw 8 circular buffer slots (4 occupied in fill, 1 speculative amber, 3 free white)
+    \foreach \k/\fl in {0/#6, 1/#6, 2/#6, 3/hrAmberFill, 4/hrRedFill, 5/white, 6/white, 7/white}{
+      \pgfmathsetmacro{\aA}{\k*45}
+      \pgfmathsetmacro{\aB}{(\k+1)*45}
+      \fill[\fl] (\aA:#4) -- (\aA:#3) arc (\aA:\aB:#3) -- (\aB:#4) arc (\aB:\aA:#4) -- cycle;
+      \draw[#5, line width=0.45pt] (\aA:#4) -- (\aA:#3);
+    }
+    \draw[#5, line width=0.7pt] (0,0) circle (#3) (0,0) circle (#4);
+    \node[font=\scriptsize\bfseries, text=#5] at (0,0) {ROB};
+  \end{scope}
+}
+
+% --- 6. Pipeline Latch Register Bar (Vertical Hardware Stage Divider) ---
+% \hrPipeLatch{x}{yBot}{yTop}{label}
+\newcommand{\hrPipeLatch}[4]{%
+  \draw[hrSlate, fill=hrSlateFill, line width=0.65pt] (#1-0.14,#2) rectangle (#1+0.14,#3);
+  \pgfmathsetmacro{\ym}{(#2+#3)/2}
+  \node[rotate=90, font=\fontsize{5.8}{6.4}\selectfont\bfseries, text=hrSlate] at (#1,\ym) {#4};
+}
+
+% --- 7. Protocol Topology Micro-Glyphs (for 2D Survey / Taxonomy Maps!) ---
+% Star-Collector (Raft / HotStuff): \hrGlyphStar{x}{y}{r}{color}{fill}
+\newcommand{\hrGlyphStar}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \foreach \ang in {30, 102, 174, 246, 318}{
+      \draw[#4, line width=0.5pt] (0,0) -- (\ang:#3);
+      \filldraw[draw=#4, fill=white, line width=0.5pt] (\ang:#3) circle (0.055);
+    }
+    \filldraw[draw=#4, fill=#5, line width=0.7pt] (0,0) circle (0.08);
+  \end{scope}
+}
+
+% All-to-All O(n^2) Mesh (PBFT): \hrGlyphMesh{x}{y}{r}{color}{fill}
+\newcommand{\hrGlyphMesh}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \foreach \a in {18, 90, 162, 234, 306}{
+      \foreach \b in {18, 90, 162, 234, 306}{
+        \draw[#4!60, line width=0.35pt] (\a:#3) -- (\b:#3);
+      }
+    }
+    \foreach \a in {18, 90, 162, 234, 306}{
+      \filldraw[draw=#4, fill=#5, line width=0.55pt] (\a:#3) circle (0.06);
+    }
+  \end{scope}
+}
+
+% Forking Longest-Chain Tree (Nakamoto PoW): \hrGlyphForkChain{x}{y}{scale}{color}{fill}
+\newcommand{\hrGlyphForkChain}[5]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[#4, line width=0.65pt] (-0.55,0) -- (-0.18,0) -- (0.18,0) -- (0.55,0);
+    \draw[hrGray, densely dashed, line width=0.5pt] (-0.18,0) -- (0.16,0.28);
+    \foreach \bx in {-0.55, -0.18, 0.18, 0.55}{
+      \draw[#4, fill=#5, line width=0.55pt] (\bx-0.08,-0.08) rectangle (\bx+0.08,0.08);
+    }
+    \draw[hrGray, fill=white, line width=0.45pt] (0.08,0.20) rectangle (0.24,0.36);
+  \end{scope}
+}
+
+% Layered DAG Mempool (Narwhal / Bullshark): \hrGlyphDagMesh{x}{y}{scale}{color}{fill}
+\newcommand{\hrGlyphDagMesh}[5]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \foreach \c in {-0.45, 0, 0.45}{
+      \foreach \r in {-0.24, 0.24}{
+        \ifdim\c pt<0.4pt
+          \draw[#4!65, line width=0.42pt] (\c,\r) -- (\c+0.45,0.24) (\c,\r) -- (\c+0.45,-0.24);
+        \fi
+      }
+    }
+    \foreach \c in {-0.45, 0, 0.45}{
+      \foreach \r in {-0.24, 0.24}{
+        \filldraw[draw=#4, fill=#5, line width=0.55pt] (\c,\r) circle (0.07);
+      }
+    }
+  \end{scope}
+}
+
+% --- 8. Sharded Weight Matrix (Column / Row Tensor Parallelism!) ---
+% \hrShardedMatrix{x}{y}{w}{h}{splitDir (0=col, 1=row)}{colA}{fillA}{colB}{fillB}
+\newcommand{\hrShardedMatrix}[9]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \ifnum#5=0
+      \draw[#6, fill=#7, line width=0.6pt] (0,0) rectangle (0.48*#3,#4);
+      \draw[#8, fill=#9, line width=0.6pt] (0.52*#3,0) rectangle (#3,#4);
+      \draw[hrInk, densely dashed, line width=0.45pt] (0.50*#3,-0.06) -- (0.50*#3,#4+0.06);
+    \else
+      \draw[#6, fill=#7, line width=0.6pt] (0,0.52*#4) rectangle (#3,#4);
+      \draw[#8, fill=#9, line width=0.6pt] (0,0) rectangle (#3,0.48*#4);
+      \draw[hrInk, densely dashed, line width=0.45pt] (-0.06,0.50*#4) -- (#3+0.06,0.50*#4);
+    \fi
+  \end{scope}
+}
+
+% --- 9. Clean Orthogonal Bus Junction Dot (for Natural Arrow Bundling/Convergence!) ---
+\newcommand{\hrJunc}[3]{\fill[#3] (#1,#2) circle (0.048);}

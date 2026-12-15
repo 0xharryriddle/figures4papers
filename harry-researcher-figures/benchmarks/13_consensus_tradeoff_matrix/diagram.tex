@@ -1,0 +1,139 @@
+% ==============================================================================
+% Benchmark 13: Distributed Consensus & Consistency 2D Design-Space Taxonomy Atlas
+% Reference: Fischer-Lynch-Paterson (1985), Castro-Liskov (1999), Yin et al. (2019),
+%            Danezis et al. Narwhal/Bullshark (2022), Nakamoto (2008), Abadi PACELC
+% Archetype K: 2D Visual Design-Space Taxonomy / Trade-Off Matrix (Zero Flowcharts!)
+% Palette: nordic-slate (NeurIPS / ACM CSUR / IEEE S&P SoK Minimalist)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\hrUsePalette{nordic-slate}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+\input{hr_microviz.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % 1. MAIN 2D COORDINATE DESIGN-SPACE LANDSCAPE (x = 1.2 .. 15.2, y = 1.1 .. 10.3)
+  % ============================================================================
+  % Soft quadrant / column regime tints
+  \fill[hrBluePale!45]  (1.20, 1.10) rectangle (5.65, 10.30);
+  \fill[hrTealPale!40]  (5.65, 1.10) rectangle (11.20, 10.30);
+  \fill[hrAmberPale!45] (11.20, 1.10) rectangle (15.15, 10.30);
+
+  % Column regime headers along top
+  \node[font=\footnotesize\bfseries, text=hrBlue, anchor=south] at (3.42, 10.38) {Crash-Fault CFT ($f < n/2$)};
+  \node[font=\footnotesize\bfseries, text=hrTeal, anchor=south] at (8.42, 10.38) {Byzantine BFT ($f < n/3$)};
+  \node[font=\footnotesize\bfseries, text=hrAmber, anchor=south] at (13.18, 10.38) {Permissionless (Sybil)};
+
+  % Vertical regime dividers & horizontal synchrony divider
+  \draw[hrDivider, densely dashed, line width=0.55pt] (5.65, 1.10) -- (5.65, 10.30);
+  \draw[hrDivider, densely dashed, line width=0.55pt] (11.20, 1.10) -- (11.20, 10.30);
+  \draw[hrDivider, densely dashed, line width=0.55pt] (1.20, 4.95) -- (15.15, 4.95);
+
+  % Main 2D Axes
+  \draw[hrFlow, line width=0.95pt] (1.20, 1.10) -- (15.35, 1.10);
+  \draw[hrFlow, line width=0.95pt] (1.20, 1.10) -- (1.20, 10.45);
+  \node[font=\footnotesize\bfseries, text=hrInk, anchor=north] at (8.20, 0.55) {Adversarial Fault Model \& Membership Openness $\longrightarrow$};
+  \node[rotate=90, font=\footnotesize\bfseries, text=hrInk, anchor=south] at (0.55, 5.70) {Synchrony \& Deterministic Finality $\longrightarrow$};
+
+  % Y-axis Regime Labels
+  \node[hrSub, text=hrSlate, rotate=90, anchor=south] at (1.08, 7.65) {Partial Sync / Determ.};
+  \node[hrSub, text=hrSlate, rotate=90, anchor=south] at (1.08, 3.00) {Async / Randomized};
+
+  % ============================================================================
+  % 2. FLP IMPOSSIBILITY ZONE (BOTTOM-LEFT HATCHED CRIMSON REGION!)
+  % ============================================================================
+  \draw[hrRed, pattern=north east lines, pattern color=hrRed!30, line width=0.75pt]
+    (1.22, 1.12) -- (5.55, 1.12) -- (5.55, 3.85) .. controls (3.85, 4.05) and (2.25, 4.35) .. (1.22, 4.55) -- cycle;
+  \node[font=\footnotesize\bfseries, text=hrRed, fill=white, inner sep=2pt, rounded corners=1pt]
+    at (3.38, 2.95) {\hrCross\ FLP Impossibility};
+  \node[hrRejLbl, fill=white, inner sep=1.5pt, align=center]
+    at (3.38, 2.15) {no determ. consensus\\in pure async ($f \ge 1$)};
+
+  % ============================================================================
+  % 3. SIX FAMOUS PROTOCOL CARDS WITH AUTHENTIC TOPOLOGY MICRO-GLYPHS!
+  % ============================================================================
+  % 3A. Raft / Multi-Paxos (CFT + Partial Sync)
+  \draw[hrBlue, fill=white, line width=0.75pt, rounded corners=2.5pt] (1.65, 6.85) rectangle (5.20, 9.55);
+  \hrGlyphStar{2.52}{8.45}{0.52}{hrBlue}{hrBlueFill}
+  \node[font=\footnotesize\bfseries, text=hrBlue, anchor=west] at (3.22, 9.02) {Raft / Paxos};
+  \node[hrSub, anchor=west] at (3.22, 8.58) {leader star};
+  \node[hrSub, anchor=west] at (3.22, 8.20) {$O(n)$ msgs};
+  \node[hrPill, draw=hrBlue, fill=hrBluePale, text=hrBlue, font=\fontsize{6}{6.5}\selectfont] at (3.42, 7.35) {1--2 RTT $\cdot$ linearizable};
+
+  % 3B. PBFT (BFT + Partial Sync, O(n^2) Mesh)
+  \draw[hrTeal, fill=white, line width=0.75pt, rounded corners=2.5pt] (5.92, 7.55) rectangle (8.38, 9.95);
+  \hrGlyphMesh{7.15}{9.08}{0.44}{hrTeal}{hrTealFill}
+  \node[font=\footnotesize\bfseries, text=hrTeal] at (7.15, 8.32) {PBFT};
+  \node[hrSub] at (7.15, 7.92) {$O(n^2)$ all-to-all};
+
+  % 3C. HotStuff / Jolteon (BFT + Partial Sync, Linear O(n) Collector!)
+  \draw[hrTeal, fill=white, line width=0.8pt, rounded corners=2.5pt] (8.62, 7.55) rectangle (11.02, 9.95);
+  \hrGlyphStar{9.82}{9.08}{0.44}{hrTeal}{hrTealFill}
+  \node[font=\footnotesize\bfseries, text=hrTeal] at (9.82, 8.32) {HotStuff};
+  \node[hrSub] at (9.82, 7.92) {$O(n)$ threshold sig};
+
+  % 3D. Narwhal-Bullshark / Mysticeti (DAG-BFT High-Throughput!)
+  \draw[hrViolet, fill=white, line width=0.8pt, rounded corners=2.5pt] (6.35, 5.22) rectangle (10.65, 7.15);
+  \hrGlyphDagMesh{7.42}{6.22}{0.95}{hrViolet}{hrVioletFill}
+  \node[font=\footnotesize\bfseries, text=hrViolet, anchor=west] at (8.35, 6.62) {DAG-BFT};
+  \node[hrSub, anchor=west] at (8.35, 6.22) {Narwhal / Mysticeti};
+  \node[hrSub, text=hrGreen, anchor=west] at (8.35, 5.72) {\hrCheck\ $>100\text{k}$ tx/s};
+
+  % 3E. HoneyBadger / Dumbo (Async BFT + Threshold Common Coin! — generous right margin)
+  \draw[hrTeal, fill=white, line width=0.75pt, rounded corners=2.5pt] (5.98, 1.85) rectangle (10.95, 4.35);
+  \hrCyclicRing{7.02}{3.22}{0.44}{6}{hrTeal}{hrTealFill}
+  \node[font=\fontsize{5.5}{6}\selectfont\bfseries, text=hrTeal] at (7.02, 3.22) {coin};
+  \node[font=\footnotesize\bfseries, text=hrTeal, anchor=west] at (7.72, 3.72) {HoneyBadger / Dumbo};
+  \node[hrSub, anchor=west] at (7.72, 3.28) {threshold common coin};
+  \node[hrPillGreen, font=\fontsize{6}{6.5}\selectfont] at (9.15, 2.45) {\hrCheck\ async liveness (bypasses FLP)};
+
+  % 3F. Nakamoto PoW / Longest-Chain (Permissionless Probabilistic)
+  \draw[hrAmber, fill=white, line width=0.8pt, rounded corners=2.5pt] (11.48, 3.55) rectangle (14.88, 7.35);
+  \hrGlyphForkChain{13.18}{6.35}{1.25}{hrAmber}{hrAmberFill}
+  \node[font=\footnotesize\bfseries, text=hrAmber] at (13.18, 5.42) {Nakamoto PoW};
+  \node[hrSub, align=center] at (13.18, 4.78) {longest-chain fork rule\\$f < 50\%$ hashpower};
+  \node[hrPillAmber, font=\fontsize{6}{6.5}\selectfont] at (13.18, 4.02) {probabilistic $k$-deep};
+
+  % Smooth dashed Pareto Scalability / Finality Frontier routed cleanly in corridor y=7.35 (ZERO card overlap!)
+  \draw[hrAmber, densely dashed, line width=0.75pt]
+    (5.22, 7.35) -- (11.44, 7.35);
+  \node[hrSub, text=hrAmber, fill=white, inner sep=1.2pt] at (13.18, 8.35) {openness $\uparrow$, finality $\downarrow$};
+  \draw[hrDashAmber] (13.18, 8.12) -- (13.18, 7.42);
+
+  % ============================================================================
+  % 4. RIGHT SIDECAR PANEL: CAP / PACELC DECISION TREE & SCALE METRICS (x = 15.6 .. 19.8)
+  % ============================================================================
+  \draw[hrSlate!55, fill=hrSlateFill!35, line width=0.6pt, rounded corners=2.5pt] (15.65, 1.10) rectangle (19.85, 10.30);
+  \node[font=\footnotesize\bfseries, text=hrInk, anchor=north] at (17.75, 10.12) {PACELC Trade-Off Tree};
+
+  % Compact Decision Tree: Partition? -> CP vs AP; Else -> Latency vs Consistency
+  \node[hrHex, draw=hrSlate, fill=white, text=hrInk, minimum size=0.72cm] (pNode) at (17.75, 8.95) {\scriptsize Part?};
+  \node[hrPill, draw=hrBlue, fill=hrBlueFill, text=hrBlue, font=\scriptsize\bfseries] (cp) at (16.65, 7.52) {CP (Safe)};
+  \node[hrPillAmber, font=\scriptsize\bfseries] (ap) at (18.85, 7.52) {AP (Live)};
+  \draw[hrFlowBlue] (pNode.south west) -- (cp.north) node[midway, left=3pt, hrSub] {P};
+  \draw[hrFlowAmber] (pNode.south east) -- (ap.north) node[midway, right=3pt, hrSub] {P};
+  \node[hrSub, text=hrBlue] at (16.65, 7.00) {Raft, BFT};
+  \node[hrSub, text=hrAmber] at (18.85, 7.00) {PoW, Dynamo};
+
+  \node[hrHex, draw=hrSlate, fill=white, text=hrInk, minimum size=0.72cm] (eNode) at (17.75, 5.95) {\scriptsize Else};
+  \draw[hrDash] (pNode.south) -- (eNode.north);
+  \node[hrPill, draw=hrTeal, fill=hrTealFill, text=hrTeal, font=\scriptsize] (lat) at (16.65, 4.72) {Low Lat.};
+  \node[hrPill, draw=hrBlue, fill=hrBluePale, text=hrBlue, font=\scriptsize] (con) at (18.85, 4.72) {Strong C};
+  \draw[hrFlowTeal] (eNode.south west) -- (lat.north);
+  \draw[hrFlowBlue] (eNode.south east) -- (con.north);
+
+  % Bottom Right: Relative Node Scalability Micro-Bars
+  \node[font=\scriptsize\bfseries, text=hrInk, anchor=south] at (17.75, 3.65) {Validator Scale (log $n$)};
+  \hrCompareBar{16.88}{3.12}{1.95}{0.28}{PBFT}{0.22}{hrTeal}{hrTealFill}{$10^1$}
+  \hrCompareBar{16.88}{2.62}{1.95}{0.28}{HotStuff}{0.52}{hrBlue}{hrBlueFill}{$10^2$}
+  \hrCompareBar{16.88}{2.12}{1.95}{0.28}{DAG}{0.68}{hrViolet}{hrVioletFill}{$10^3$}
+  \hrCompareBar{16.88}{1.62}{1.95}{0.28}{PoW}{0.96}{hrAmber}{hrAmberFill}{$10^5$}
+
+\end{tikzpicture}
+\end{document}

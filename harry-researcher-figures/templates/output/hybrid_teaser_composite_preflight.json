@@ -1,0 +1,73 @@
+{
+  "source": "templates/hybrid_teaser_composite.tex",
+  "output_dir": "templates/output",
+  "compile_ok": true,
+  "pdflatex_rc": 0,
+  "log_audit": {
+    "errors": [],
+    "overfull_hbox": 0,
+    "undefined_refs": 0
+  },
+  "target_width_in": 7.0,
+  "svg_ok": true,
+  "png_ok": true,
+  "gray_png_ok": true,
+  "geometry": {
+    "pages": 1,
+    "width_pt": 384.188,
+    "height_pt": 107.282,
+    "width_in": 5.336,
+    "height_in": 1.49,
+    "width_cm": 13.55,
+    "height_cm": 3.78,
+    "aspect_ratio": 3.581
+  },
+  "text_geometry_audit": {
+    "available": true,
+    "word_count": 19,
+    "overlap_count": 0,
+    "overlaps": [],
+    "margin_clip_count": 0,
+    "margin_clips": []
+  },
+  "pixels": {
+    "png_size_px": [
+      1068,
+      299
+    ]
+  },
+  "source_audit": {
+    "style": "ieee-tikz-serif",
+    "palette": "academic-classic",
+    "total_domain_primitives": 3,
+    "unique_primitive_types": 2,
+    "primitive_breakdown": {
+      "\\hrTrapezoid": 2,
+      "\\hrCausalGrid": 1
+    },
+    "plain_generic_boxes": 0,
+    "drop_shadow_violations": 0,
+    "long_prose_warnings": [],
+    "min_native_micro_pt": 7.0,
+    "body_native_pt": 8.0
+  },
+  "print_legibility": {
+    "scale_factor_at_target_width": 1.312,
+    "estimated_body_print_pt": 10.5,
+    "estimated_micro_print_pt": 9.18,
+    "body_legibility_ok": true
+  },
+  "gates": {
+    "compile_clean": true,
+    "single_page": true,
+    "no_overfull_hbox": true,
+    "zero_text_overlaps": true,
+    "zero_margin_clips": true,
+    "no_drop_shadows": true,
+    "no_long_prose_boxes": true,
+    "rich_domain_primitives": false,
+    "body_print_legible": true,
+    "color_and_gray_rendered": true
+  },
+  "gates_passed": false
+}

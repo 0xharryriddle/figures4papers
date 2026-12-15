@@ -1,0 +1,144 @@
+% ==============================================================================
+% Benchmark 09: Grounded Hybrid RAG — Offline Indexing vs. Online Serving Horizon
+% Upgraded with real Text-Line Sliding-Window Chunks (\hrTextChunks),
+% Zipfian BM25 TF-IDF Sparkline (\hrBm25Spark), and Natural Bus Junctions!
+% Archetype G: Dual-Track Asymmetric Horizon (Offline Build vs. Online Serve)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_ml_ai.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+\input{hr_microviz.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % 1. THREE HORIZONTAL ZONES: OFFLINE TRACK | SHARED INDEX HORIZON | ONLINE TRACK
+  % ============================================================================
+  \draw[hrBlue, fill=hrBlueFill, line width=0.65pt, rounded corners=1.5pt] (0.0, 8.15) rectangle (0.58, 11.55);
+  \node[rotate=90, font=\footnotesize\bfseries, text=hrBlue] at (0.29, 9.85) {Offline Build};
+
+  \draw[hrAmber, fill=hrAmberFill, line width=0.7pt, rounded corners=1.5pt] (0.0, 4.75) rectangle (0.58, 7.85);
+  \node[rotate=90, font=\footnotesize\bfseries, text=hrAmber] at (0.29, 6.30) {Shared Index};
+
+  \draw[hrTeal, fill=hrTealFill, line width=0.65pt, rounded corners=1.5pt] (0.0, 0.18) rectangle (0.58, 4.45);
+  \node[rotate=90, font=\footnotesize\bfseries, text=hrTeal] at (0.29, 2.32) {Online Serve};
+
+  % Shared Index Horizon Band
+  \draw[hrAmber!70, fill=hrAmberPale!45, line width=0.65pt, rounded corners=2pt] (0.72, 4.75) rectangle (19.95, 7.85);
+  \node[font=\footnotesize\bfseries, text=hrAmber, anchor=north west] at (0.92, 7.75) {Immutable Retrieval Index Horizon (versioned snapshots)};
+
+  % ============================================================================
+  % 2. TOP TRACK: OFFLINE INDEXING PIPELINE (LEFT -> RIGHT, y = 8.15 .. 11.55)
+  % ============================================================================
+  % Corpus document stack
+  \hrDocIcon{1.42}{9.85}{1.12}{hrSlate}{white}{0}
+  \hrDocIcon{1.68}{9.70}{1.12}{hrBlue}{hrBluePale}{0}
+  \node[hrSub, anchor=north] at (1.56, 9.20) {raw corpus};
+
+  % UPGRADED: Real Text-Line Sliding-Window Chunks with Hatched Overlap Zones!
+  \hrTextChunks{2.65}{9.12}{3.95}{0.84}{hrBlue}{hrBlueFill}{hrAmber}
+  \node[hrSub, text=hrBlue, anchor=south] at (4.62, 10.82) {sliding-window chunks (overlap $\delta{=}64$)};
+  \draw[hrFlow] (2.02, 9.88) -- (2.60, 9.88);
+
+  % Natural split junction right of chunks -> Dense Branch (top) & Sparse BM25 Branch (bottom)!
+  \hrJunc{7.02}{9.88}{hrSlate}
+  \draw[hrSlate, line width=0.75pt] (6.62, 9.88) -- (7.02, 9.88);
+
+  % Branch A: Dense Bi-Encoder Trapezoid -> Vector Strip -> HNSW
+  \hrTrapezoid{7.65}{10.55}{1.60}{0.96}{0.54}{hrBlue}{hrBlueFill}{Dense\\[-1pt]\scriptsize Enc}
+  \hrGateSieveH{9.68}{10.37}{1.62}{0.36}{6}{hrBlue}{hrBlueFill}
+  \node[hrSub, text=hrBlue, anchor=south] at (10.49, 10.78) {$e(c) \in \mathbb{R}^{1024}$};
+  \draw[hrFlowBlue, rounded corners=3pt] (7.02, 9.88) |- (7.60, 10.55);
+  \draw[hrFlowBlue] (9.28, 10.55) -- (9.64, 10.55);
+
+  % Branch B (UPGRADED!): Zipfian BM25 Term-Frequency Sparkline instead of plain box!
+  \hrTfidfSpark{13.42}{9.05}{2.05}{0.92}{hrAmber}{hrAmberFill}
+  \node[hrLbl, text=hrAmber, font=\footnotesize\bfseries, anchor=south] at (14.45, 10.02) {BM25 TF-IDF};
+  \node[hrSub, anchor=north] at (14.45, 8.98) {stem + Zipf weights};
+  \draw[hrFlowAmber, rounded corners=3pt] (7.02, 9.88) |- (13.35, 9.48);
+
+  % Provenance hash badge -> Metadata store
+  \node[hrHex, draw=hrSlate, fill=hrSlateFill, text=hrInk, minimum size=0.68cm] (provH) at (18.15, 9.75) {\scriptsize SHA};
+  \node[hrSub, anchor=south] at (18.15, 10.16) {span hash};
+  \draw[hrDash] (15.54, 9.75) -- (provH.west);
+
+  % Clean L-shaped Write Arrows DOWN into Center Shared Index Horizon!
+  \draw[hrFlowBlue, line width=0.9pt, rounded corners=3pt] (10.49, 10.34) |- (7.65, 6.25);
+  \node[hrSub, text=hrBlue, anchor=west] at (10.55, 8.62) {insert};
+  \draw[hrFlowAmber, line width=0.9pt] (14.45, 8.62) -- (14.45, 7.34) node[midway, right, hrSub, text=hrAmber] {postings};
+  \draw[hrDash, line width=0.75pt] (provH.south) -- (18.15, 7.18);
+
+  % ============================================================================
+  % 3. CENTER HORIZON: MULTI-LAYER HNSW GRAPH + BM25 POSTINGS + PROVENANCE
+  % ============================================================================
+  \hrHnswGraph{5.15}{5.28}{2.20}{1.25}{hrBlue}{hrBlueFill}
+  \node[hrLbl, text=hrBlue, font=\footnotesize\bfseries, anchor=east] at (4.95, 6.32) {HNSW Index};
+  \node[hrSub, anchor=east] at (4.95, 5.95) {L2 $\to$ L1 $\to$ L0};
+  \node[hrSub, anchor=east] at (4.95, 5.62) {ANN cosine};
+
+  \node[hrLbl, text=hrAmber, font=\footnotesize\bfseries, anchor=south] at (14.45, 6.95) {Inverted Postings (BM25)};
+  \node[hrCell, fill=white, draw=hrAmber, minimum width=1.05cm, minimum height=0.34cm, font=\fontsize{6.2}{7}\selectfont] (ip1) at (13.05, 6.62) {\texttt{"proof"}};
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, minimum width=2.45cm, minimum height=0.34cm, font=\fontsize{6.2}{7}\selectfont, right=0pt of ip1] (ip1b) {\texttt{[c2:2.4, c9:1.8, ...]}};
+  \node[hrCell, fill=white, draw=hrAmber, minimum width=1.05cm, minimum height=0.34cm, font=\fontsize{6.2}{7}\selectfont] (ip2) at (13.05, 6.12) {\texttt{"bound"}};
+  \node[hrCell, fill=hrAmberPale, draw=hrAmber, minimum width=2.45cm, minimum height=0.34cm, font=\fontsize{6.2}{7}\selectfont, right=0pt of ip2] (ip2b) {\texttt{[c1:1.9, c2:1.5, ...]}};
+
+  \hrDiskCyl{18.15}{6.72}{1.15}{0.95}{hrSlate}{white}
+  \node[hrSub, text=hrInk, anchor=north] at (18.15, 5.65) {chunk store};
+
+  % ============================================================================
+  % 4. BOTTOM TRACK: ONLINE HYBRID RETRIEVAL & GROUNDED GENERATION (y = 0.18 .. 4.45)
+  % ============================================================================
+  \hrLaptopIcon{1.60}{2.45}{0.98}
+  \node[hrLbl, anchor=north] at (1.60, 2.00) {query $q$};
+
+  \hrTrapezoid{2.70}{2.45}{1.35}{0.92}{0.55}{hrTeal}{hrTealFill}{Query\\[-1pt]\scriptsize Enc}
+  \draw[hrFlow] (2.05, 2.45) -- (2.66, 2.45);
+
+  % Parallel Probes UP into HNSW & BM25 (smooth rounded corners!)
+  \draw[hrFlowBlue, line width=0.85pt, rounded corners=3pt] (3.38, 2.95) |- (5.10, 5.38);
+  \node[hrSub, text=hrBlue, fill=white, inner sep=1pt] at (3.65, 4.18) {dense $e(q)$};
+
+  \draw[hrFlowAmber, line width=0.85pt, rounded corners=3pt] (4.08, 2.75) -- (4.55, 2.75) |- (11.55, 3.58) |- (12.48, 6.12);
+  \node[hrSub, text=hrAmber, fill=white, inner sep=1pt] at (11.55, 4.42) {lexical $q$};
+
+  % Natural Convergence Bus: Dense & Sparse top-k converge into a single bundled RRF entry!
+  \draw[hrBlue, densely dashed, line width=0.75pt, rounded corners=3pt] (6.45, 5.20) -- (6.45, 3.98) -- (7.02, 3.98);
+  \draw[hrAmber, densely dashed, line width=0.75pt, rounded corners=3pt] (14.45, 5.90) -- (14.45, 3.98) -- (7.02, 3.98);
+  \hrJunc{7.02}{3.98}{hrTeal}
+  \draw[hrFlowTeal, line width=0.9pt] (7.02, 3.98) -- (7.02, 3.12);
+
+  % Reciprocal Rank Fusion (RRF) Ranked Bars
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, anchor=south] at (7.02, 2.66) {RRF Fusion};
+  \hrRankBars{5.95}{2.42}{2.15}{0.16}{hrTeal}{hrTealFill}
+  \node[hrSub, text=hrTeal, anchor=north] at (7.02, 1.40) {$\sum (60{+}r_i)^{-1}$};
+
+  % Cross-Encoder Pairwise Reranker Grid
+  \hrMatrixGrid{9.15}{1.58}{4}{4}{0.27}{hrTeal}{hrTealMid!55}{1/4,2/3,3/2,4/1,1/3,2/4}
+  \node[hrLbl, text=hrTeal, anchor=south] at (9.69, 2.72) {Cross-Enc};
+  \node[hrSub, anchor=north] at (9.69, 1.48) {top-$m$ rerank};
+  \draw[hrFlowTeal] (8.22, 2.10) -- (9.10, 2.10);
+
+  % Frozen LLM Generator Trapezoid
+  \hrTrapezoid{11.45}{2.10}{1.85}{1.20}{0.76}{hrBlue}{hrBlueFill}{LLM\\[-1pt]\scriptsize(frozen)}
+  \draw[hrFlowTeal] (10.30, 2.10) -- (11.40, 2.10);
+  \draw[hrDash, rounded corners=3pt] (18.15, 5.25) -- (18.15, 4.38) -| (12.38, 2.80);
+  \node[hrSub, fill=white, inner xsep=2pt] at (15.85, 4.38) {verified chunk spans};
+
+  % Grounding & Citation Verifier Card
+  \hrContractCard{14.55}{0.88}{3.35}{2.52}{hrInk}{white}{Grounding Gate}{%
+    \hrCheck\ claim $\models$ span\\
+    \hrCheck\ inline \texttt{[doc:id]}\\
+    \hrCheck\ faithfulness $\ge \tau$\\
+    \hrCheck\ zero unsupported}
+  \draw[hrFlowBlue] (13.34, 2.10) -- (14.50, 2.10);
+
+  \draw[hrFlowGreen, line width=0.95pt] (17.95, 2.38) -- (18.85, 2.38) node[right, hrLbl, text=hrGreen, font=\footnotesize\bfseries, align=left] {answer\\[-1pt]\scriptsize\texttt{[1][2]}};
+  \draw[hrReject, line width=0.85pt] (16.22, 0.84) -- (16.22, 0.28) node[right, hrRejLbl] {\hrCross\ ungrounded $\to$ abstain / re-query};
+
+\end{tikzpicture}
+\end{document}

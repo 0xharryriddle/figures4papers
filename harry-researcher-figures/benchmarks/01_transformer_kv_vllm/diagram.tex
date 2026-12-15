@@ -1,0 +1,239 @@
+% ==============================================================================
+% Benchmark 01: vLLM PagedAttention & Continuous Batching LLM Serving E2E Flow
+% Reference: Kwon et al. (SOSP 2023)
+% Archetype B: Horizontal Spine + Top Global Bus + Bottom FSM (Two-Col ~7.0 in)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_ml_ai.tex}
+\input{hr_security.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- 1. Top Trust / Execution Domain Brackets (y = 9.25) ---
+  \hrTopTrustBracket{0.1}{3.3}{9.25}{Client / API}
+  \hrTopTrustBracket{3.5}{18.0}{9.25}{vLLM Serving Engine (GPU / HBM)}
+  \hrTopTrustBracket{18.2}{21.4}{9.25}{Stream Out}
+
+  % --- 2. Faint Vertical Stage Dividers ---
+  \foreach \vx in {3.4, 6.9, 10.7, 14.9, 18.1}{
+    \draw[hrGridLine, densely dashed, line width=0.5pt] (\vx, 1.85) -- (\vx, 8.85);
+  }
+
+  % --- 3. Top Cross-Cutting Control Bus: KV Block Manager (y = 8.40) ---
+  \draw[hrAmber, line width=0.8pt] (5.2, 8.40) -- (19.8, 8.40);
+  \node[hrCell, draw=hrAmber, fill=hrAmberFill, text=hrAmber, font=\scriptsize\bfseries, rounded corners=1.5pt]
+    (kvMgr) at (12.85, 8.40) {KV Block Manager (\texttt{free\_list}, CoW \texttt{refcnt})};
+  \draw[hrDashAmber] (5.2, 8.40) -- (5.2, 7.52);
+  \draw[hrDashAmber] (12.85, 8.16) -- (12.85, 7.62);
+  \draw[hrDashAmber] (19.8, 8.40) -- (19.8, 6.72);
+  \node[hrSub, text=hrAmber, anchor=south] at (6.08, 8.42) {page budget};
+  \node[hrSub, text=hrAmber, anchor=south] at (18.95, 8.42) {free on EOS};
+
+  % ============================================================================
+  % STAGE 1: PROMPT & BPE TOKENIZER (x = 0.1 .. 3.3)
+  % ============================================================================
+  \hrLaptopIcon{0.82}{6.65}{0.95}
+  \node[hrSub] at (0.82, 6.22) {users};
+  \node[hrLbl, anchor=west] at (1.38, 6.85) {prompt $x$};
+  \draw[hrFlow] (1.25, 6.65) -- (2.15, 6.65);
+
+  % BPE token ID strip (prefix tinted amber for CoW sharing)
+  \node[hrSub, anchor=south west] at (0.24, 5.45) {BPE tokens};
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, minimum width=0.72cm, minimum height=0.38cm, font=\fontsize{6.2}{7}\selectfont] (tk1) at (0.64, 5.22) {\texttt{128k}};
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, minimum width=0.66cm, minimum height=0.38cm, font=\fontsize{6.2}{7}\selectfont, right=0pt of tk1] (tk2) {\texttt{791}};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, minimum width=0.72cm, minimum height=0.38cm, font=\fontsize{6.2}{7}\selectfont, right=0pt of tk2] (tk3) {\texttt{2217}};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, minimum width=0.66cm, minimum height=0.38cm, font=\fontsize{6.2}{7}\selectfont, right=0pt of tk3] (tk4) {\texttt{374}};
+  \node[hrSub, text=hrAmber, anchor=north] at (0.98, 4.98) {sys prefix};
+  \node[hrSub, text=hrBlue, anchor=north] at (2.38, 4.98) {query};
+  \draw[hrFlow] (2.15, 6.45) -- (2.15, 5.46);
+
+  % Embedding bar representation
+  \hrGateSieveH{0.52}{3.65}{2.25}{0.36}{8}{hrBlue}{hrBluePale}
+  \node[hrLbl, anchor=north] at (1.65, 3.58) {$E(x) \in \mathbb{R}^{L \times d}$};
+  \draw[hrFlowBlue] (1.65, 4.78) -- (1.65, 4.05);
+
+  % Clean orthogonal elbow Stage 1 -> Stage 2
+  \draw[hrFlow] (2.82, 3.83) -- (3.18, 3.83) |- (3.88, 5.75);
+
+  % ============================================================================
+  % STAGE 2: ADMISSION & CONTINUOUS BATCH SCHEDULER (x = 3.5 .. 6.8)
+  % ============================================================================
+  \node[hrLbl, font=\footnotesize\bfseries, anchor=south] at (5.15, 7.10) {3 ordered gates};
+  % Gate 1: Context Length
+  \hrPlugIcon{4.08}{6.60}{0.72}
+  \hrGateSieveV{3.92}{5.22}{0.32}{1.08}{5}{hrSlate}{hrSlateFill}
+  \draw[hrReject] (4.08, 5.20) -- (4.08, 4.38) node[below, hrRejLbl] {\hrCross\ $L_{\max}$};
+
+  % Gate 2: Token Budget
+  \hrBucketIcon{4.85}{6.60}{0.72}
+  \hrGateSieveV{4.69}{5.22}{0.32}{1.08}{5}{hrSlate}{hrSlateFill}
+  \draw[hrReject] (4.85, 5.20) -- (4.85, 4.38) node[below, hrRejLbl] {\hrCross\ 429};
+
+  % Gate 3: Radix Prefix Match
+  \hrLensIcon{5.62}{6.60}{0.72}
+  \hrGateSieveV{5.46}{5.22}{0.32}{1.08}{5}{hrAmber}{hrAmberPale}
+  \node[hrSub, text=hrAmber, anchor=north] at (5.62, 5.15) {prefix};
+
+  \draw[hrFlow] (4.26, 5.76) -- (4.66, 5.76);
+  \draw[hrFlow] (5.03, 5.76) -- (5.43, 5.76);
+
+  % Cylindrical Continuous-Batching Queue
+  \hrQueuePipe{5.95}{5.52}{0.78}{0.48}{hrBlue}{hrBlueFill}
+  \node[hrSub, anchor=north] at (6.34, 5.44) {iter batch};
+  \draw[hrFlow] (5.80, 5.76) -- (5.92, 5.76);
+
+  % Spine arrow Stage 2 -> Stage 3
+  \draw[hrFlowBlue] (6.80, 5.76) -- (7.38, 5.76);
+
+  % ============================================================================
+  % STAGE 3: TRANSFORMER PREFILL / DECODE COMPUTE (x = 7.0 .. 10.6)
+  % ============================================================================
+  \hrChipIcon{7.72}{7.30}{0.78}{hrBlue}{hrBlueFill}
+  \node[hrSub, text=hrBlue, anchor=west] at (8.08, 7.40) {$\times N$ layers};
+  \node[hrSub, anchor=west] at (8.08, 7.12) {BF16 / FP8};
+
+  % RoPE Rotary Phase Wheel
+  \hrCyclicRing{7.74}{5.76}{0.34}{8}{hrBlue}{hrBlueFill}
+  \node[hrSub, text=hrBlue, anchor=north] at (7.74, 5.34) {RoPE $\theta_m$};
+
+  % Causal Self-Attention Lower-Triangular Matrix Grid
+  \hrCausalGrid{8.46}{5.08}{5}{0.27}{hrBlue}{hrBlueFill}
+  \node[hrLbl, text=hrBlue, anchor=north] at (9.14, 5.02) {causal attn};
+  \draw[hrFlowBlue] (8.12, 5.76) -- (8.42, 5.76);
+
+  % Mini MLP / SwiGLU FFN directly fed cleanly from causal attn!
+  \hrMiniMlp{7.42}{3.42}{1.15}{0.95}{hrBlue}{hrBlueFill}
+  \node[hrSub, text=hrBlue, anchor=north] at (8.00, 3.34) {SwiGLU FFN};
+
+  % Hidden state hexagon h_L
+  \node[hrHex, draw=hrBlue, fill=hrBlueFill, text=hrBlue, minimum size=0.72cm] (hL) at (10.02, 3.90) {$h_L$};
+  \draw[hrFlowBlue] (9.14, 4.72) -- (9.14, 4.52) -- (8.00, 4.52) -- (8.00, 4.40);
+  \draw[hrFlowBlue] (8.64, 3.90) -- (hL.west);
+
+  % KV read/write arrow into Stage 4 PagedAttention
+  \draw[hrFlowTeal] (9.84, 5.76) -- (11.12, 5.76) node[midway, above, hrSub, text=hrTeal] {$Q,K,V$};
+
+  % ============================================================================
+  % STAGE 4: PAGEDATTENTION KV BLOCK ENGINE (x = 10.8 .. 14.8)
+  % ============================================================================
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, anchor=south] at (12.85, 7.18) {Logical $\to$ Physical KV Pages};
+
+  % Logical Block Tables (left side of Stage 4)
+  \node[hrSub, text=hrBlue, anchor=east] at (11.62, 6.46) {Seq A};
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, minimum width=0.52cm, minimum height=0.34cm, font=\fontsize{6}{6.5}\selectfont] (la0) at (11.92, 6.46) {$B_0^*$};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, minimum width=0.52cm, minimum height=0.34cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of la0] (la1) {$B_1$};
+
+  \node[hrSub, text=hrTeal, anchor=east] at (11.62, 5.36) {Seq B};
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, minimum width=0.52cm, minimum height=0.34cm, font=\fontsize{6}{6.5}\selectfont] (lb0) at (11.92, 5.36) {$B_0^*$};
+  \node[hrCell, fill=hrTealFill, draw=hrTeal, minimum width=0.52cm, minimum height=0.34cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of lb0] (lb1) {$B_1$};
+
+  \node[hrSub, text=hrAmber] at (11.55, 5.91) {CoW};
+
+  % Non-contiguous Physical HBM Page Blocks (zero-crossing assignment!)
+  % Row 1: P0 (amber shared), free
+  % Row 2: P2 (blue Seq A), P3 (blue Seq A)
+  % Row 3: P4 (teal Seq B), free
+  \hrKvPage{13.28}{6.54}{0.66}{0.36}{hrAmber}{hrAmberFill}{P0}
+  \hrKvPage{14.04}{6.54}{0.66}{0.36}{hrSlate}{white}{free}
+  \hrKvPage{13.28}{5.96}{0.66}{0.36}{hrBlue}{hrBlueFill}{P2}
+  \hrKvPage{14.04}{5.96}{0.66}{0.36}{hrBlue}{hrBlueFill}{P3}
+  \hrKvPage{13.28}{5.38}{0.66}{0.36}{hrTeal}{hrTealFill}{P4}
+  \hrKvPage{14.04}{5.38}{0.66}{0.36}{hrSlate}{white}{free}
+  \node[hrSub, text=hrTeal, anchor=north] at (13.98, 5.28) {HBM ($<4\%$ waste)};
+
+  % Clean non-crossing Logical -> Physical mapping arrows!
+  \draw[hrDashAmber] (la0.north) |- (13.24, 6.76);
+  \draw[hrDashAmber] (lb0.north) -- (11.92, 5.92) -- (12.92, 6.62) -- (13.24, 6.62);
+  \draw[hrDashBlue]  (la1.east)  -- (13.24, 6.14);
+  \draw[hrDashTeal]  (lb1.east)  -- (13.24, 5.56);
+
+  % Preemption / Swap-out crimson spur below Stage 4
+  \draw[hrReject] (13.62, 4.92) -- (13.62, 4.24) node[below, hrRejLbl] {\hrCross\ HBM full: swap CPU};
+
+  % Spine arrow h_L -> Stage 5 Logits
+  \draw[hrFlow] (hL.east) -- (15.32, 3.90);
+
+  % ============================================================================
+  % STAGE 5: SAMPLING & AUTOREGRESSIVE LOOP (x = 15.0 .. 18.0)
+  % ============================================================================
+  % Logits projection strip
+  \hrGateSieveH{15.35}{3.72}{1.45}{0.36}{6}{hrTeal}{hrTealPale}
+  \node[hrSub, anchor=north] at (16.08, 3.65) {logits $z \in \mathbb{R}^{|V|}$};
+
+  % Softmax + Top-p Nucleus Sampling Curve Plot
+  \hrTopPPlot{15.30}{5.22}{1.82}{1.35}{hrTeal}{hrTealFill}{0.54}
+  \node[hrLbl, text=hrTeal, anchor=south] at (16.22, 6.64) {softmax ($\tau$, top-$p$)};
+  \node[hrRejLbl, anchor=west] at (16.32, 6.32) {top-$p$};
+  \draw[hrFlowTeal] (16.08, 4.12) -- (16.08, 5.16);
+
+  % Sampled token hexagon y_t
+  \node[hrHex, draw=hrTeal, fill=hrTealFill, text=hrTeal, minimum size=0.72cm] (yt) at (17.60, 5.82) {$y_t$};
+  \draw[hrFlowTeal] (17.16, 5.82) -- (yt.west);
+
+  % Autoregressive Decode Feedback Loop back to Stage 2
+  \draw[hrDashTeal] (yt.south) -- (17.60, 2.95) -- (6.35, 2.95) -- (6.35, 5.18);
+  \node[hrSub, text=hrTeal, fill=white, inner xsep=3pt] at (11.85, 2.95) {autoregressive decode loop (append $y_t$, \texttt{kv\_len++})};
+
+  % Spine arrow Stage 5 -> Stage 6
+  \draw[hrFlowGreen] (yt.east) -- (18.48, 5.82);
+
+  % ============================================================================
+  % STAGE 6: STREAMING OUTPUT & RELEASE GUARD (x = 18.2 .. 21.4)
+  % ============================================================================
+  \hrContractCard{18.52}{4.42}{2.72}{2.24}{hrInk}{white}{Stream Guard}{%
+    \hrCheck\ detokenize\\
+    \hrCheck\ stop / \texttt{EOS}\\
+    \hrCheck\ \texttt{max\_tokens}\\
+    \hrCheck\ free KV pages}
+
+  % Stream output token packets
+  \node[hrCell, fill=hrGreenFill, draw=hrGreen, text=hrGreen, minimum width=0.75cm, minimum height=0.34cm, font=\scriptsize\bfseries] (out1) at (19.05, 3.55) {\texttt{SSE}};
+  \node[hrCell, fill=hrGreenPale, draw=hrGreen, minimum width=1.45cm, minimum height=0.34cm, font=\scriptsize, right=0pt of out1] (out2) {\texttt{"The proof..."}};
+  \draw[hrFlowGreen] (19.78, 4.40) -- (19.78, 3.78);
+
+  % Client cancel/abort rejection spur
+  \draw[hrReject] (19.88, 3.34) -- (19.88, 2.75) node[right, hrRejLbl] {\hrCross\ abort};
+
+  % ============================================================================
+  % SYNCHRONIZED BOTTOM FSM TRACK (y = 1.98, failure pills y = 1.24)
+  % ============================================================================
+  \node[hrLbl, font=\footnotesize\bfseries, text=hrGray] at (0.55, 1.98) {FSM};
+  \node[hrPill] (f1) at (1.90, 1.98) {Arrived};
+  \node[hrPill] (f2) at (5.15, 1.98) {Waiting};
+  \node[hrPill] (f3) at (8.80, 1.98) {Prefill};
+  \node[hrPill] (f4) at (12.85, 1.98) {Decode};
+  \node[hrPill] (f5) at (16.50, 1.98) {Sampled};
+  \node[hrPillGreen] (f6) at (19.85, 1.98) {Finished};
+
+  \draw[hrFlow] (f1) -- (f2);
+  \draw[hrFlow] (f2) -- (f3);
+  \draw[hrFlow] (f3) -- (f4);
+  \draw[hrFlow] (f4) -- (f5);
+  \draw[hrFlow] (f5) -- (f6);
+
+  % Stage-aligned failure / preemption pills (clear breathing space above stage numbers!)
+  \node[hrPillRed] (r2a) at (4.42, 1.22) {400 Ctx};
+  \node[hrPillRed] (r2b) at (5.88, 1.22) {429 Full};
+  \node[hrPillRed] (r4)  at (12.85, 1.22) {Swapped};
+  \node[hrPillRed] (r6)  at (19.85, 1.22) {Aborted};
+  \draw[hrReject] (f2.south west) -- (r2a.north);
+  \draw[hrReject] (f2.south east) -- (r2b.north);
+  \draw[hrReject] (f4.south) -- (r4.north);
+  \draw[hrReject] (f6.south) -- (r6.north);
+
+  % ============================================================================
+  % BOTTOM NUMBERED STAGE RAIL (y = 0.08)
+  % ============================================================================
+  \hrStageFoot{0.1}{3.3}{0.08}{1}{Prompt \& BPE}{1}
+  \hrStageFoot{3.5}{6.8}{0.08}{2}{Scheduler}{1}
+  \hrStageFoot{7.0}{10.6}{0.08}{3}{Transformer}{1}
+  \hrStageFoot{10.8}{14.8}{0.08}{4}{Paged KV}{1}
+  \hrStageFoot{15.0}{18.0}{0.08}{5}{Sampling}{1}
+  \hrStageFoot{18.2}{21.4}{0.08}{6}{Stream Out}{0}
+
+\end{tikzpicture}
+\end{document}

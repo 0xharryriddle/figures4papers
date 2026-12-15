@@ -1,0 +1,218 @@
+% ==============================================================================
+% Benchmark 11: Out-of-Order Superscalar RISC-V Core (Tomasulo + RAT + ROB + Timing)
+% Reference: Hennessy & Patterson / Tomasulo (IBM 360/91) / BOOM RISC-V Core
+% Archetype I: Hardware Microarchitectural Datapath + Bypass Buses + Cycle Waterfall
+% Palette: eth-zurich-swiss (Technical Hardware / Systems)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\hrUsePalette{eth-zurich-swiss}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+\input{hr_microviz.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- Top Section Title ---
+  \node[font=\footnotesize\bfseries, text=hrInk, anchor=west] at (0.10, 11.42)
+    {(a) Out-of-Order Superscalar Datapath (RAT, CDB \& ROB)};
+
+  % ============================================================================
+  % 1. TOP ARCHING COMMON DATA BUS (CDB) BROADCAST RAIL (y = 10.68)
+  % ============================================================================
+  % CDB drops directly onto src1 tag wake-up column (x = 9.48), clear of title!
+  \draw[hrTeal, line width=1.1pt, rounded corners=3pt] (15.42, 8.20) -- (15.42, 10.68) -- (9.48, 10.68);
+  \draw[hrFlowTeal, line width=0.95pt] (9.48, 10.68) -- (9.48, 9.46);
+  \draw[hrFlowTeal, line width=0.95pt] (15.42, 10.68) -- (17.95, 10.68) -- (17.95, 9.28);
+  \hrJunc{15.42}{10.68}{hrTeal}
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, fill=white, inner xsep=4pt] at (12.85, 10.68)
+    {Common Data Bus (CDB): broadcast \texttt{(phys\_tag, val)}};
+
+  % ============================================================================
+  % 2. VERTICAL CLOCKED PIPELINE LATCHES (IF/ID, RN/IS, IS/EX)
+  % ============================================================================
+  \hrPipeLatch{3.65}{6.15}{9.75}{IF / ID}
+  \hrPipeLatch{7.85}{6.15}{9.75}{RN / IS}
+  \hrPipeLatch{11.92}{6.15}{9.75}{IS / EX}
+
+  % ============================================================================
+  % STAGE 1: FETCH + 2-BIT SATURATING BTB BRANCH PREDICTOR (x = 0.1 .. 3.4)
+  % ============================================================================
+  \node[hrLbl, text=hrBlue, font=\footnotesize\bfseries, anchor=south] at (1.72, 9.65) {Fetch \& BTB};
+  % I-Cache instruction fetch strip (label cleanly above cells, zero grid crossing!)
+  \hrGateSieveH{0.25}{8.82}{2.85}{0.44}{4}{hrBlue}{hrBlueFill}
+  \node[hrSub, text=hrBlue, font=\scriptsize\bfseries, anchor=south] at (1.68, 9.28) {\texttt{I-Cache} (4-wide)};
+  \draw[hrFlowBlue] (3.12, 9.04) -- (3.48, 9.04);
+
+  % 2-bit Saturating Counter Branch Predictor Micro-FSM!
+  \node[hrSub, text=hrAmber, anchor=south] at (1.72, 7.62) {2-bit BTB predictor};
+  \foreach \idx/\xx/\lbl/\fl in {1/0.48/SN/hrSlateFill, 2/1.28/WN/hrSlateFill, 3/2.08/WT/hrAmberPale, 4/2.88/ST/hrAmberFill}{
+    \node[circle, draw=hrAmber, fill=\fl, line width=0.55pt, minimum size=0.46cm, inner sep=0pt, font=\fontsize{5.5}{6}\selectfont\bfseries, text=hrAmber] (bp\idx) at (\xx, 7.15) {\lbl};
+  }
+  \draw[hrFlowAmber] (bp1.east) -- (bp2.west);
+  \draw[hrFlowAmber] (bp2.east) -- (bp3.west);
+  \draw[hrFlowAmber] (bp3.east) -- (bp4.west);
+  \draw[hrDashAmber] (1.68, 7.82) -- (1.68, 8.80);
+  \node[hrSub, anchor=north] at (1.68, 6.72) {speculative PC};
+
+  % ============================================================================
+  % STAGE 2: DECODE & REGISTER RENAME TABLE (RAT: arch -> phys) (x = 4.0 .. 7.6)
+  % ============================================================================
+  \node[hrLbl, text=hrBlue, font=\footnotesize\bfseries, anchor=south] at (5.75, 9.65) {Register Rename (RAT)};
+  % Arch regs (left) -> Physical Reg File (right) with crossing rename wires!
+  \node[hrCell, draw=hrSlate, fill=hrSlateFill, minimum width=0.72cm, minimum height=0.38cm, font=\scriptsize] (ar1) at (4.55, 8.95) {\texttt{x1}};
+  \node[hrCell, draw=hrSlate, fill=hrSlateFill, minimum width=0.72cm, minimum height=0.38cm, font=\scriptsize] (ar2) at (4.55, 8.20) {\texttt{x3}};
+  \node[hrCell, draw=hrSlate, fill=hrSlateFill, minimum width=0.72cm, minimum height=0.38cm, font=\scriptsize] (ar3) at (4.55, 7.45) {\texttt{x5}};
+
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, text=hrBlue, minimum width=0.78cm, minimum height=0.38cm, font=\scriptsize\bfseries] (pr1) at (6.95, 8.95) {\texttt{p14}};
+  \node[hrCell, draw=hrTeal, fill=hrTealFill, text=hrTeal, minimum width=0.78cm, minimum height=0.38cm, font=\scriptsize\bfseries] (pr2) at (6.95, 8.20) {\texttt{p29}};
+  \node[hrCell, draw=hrAmber, fill=hrAmberFill, text=hrAmber, minimum width=0.78cm, minimum height=0.38cm, font=\scriptsize\bfseries] (pr3) at (6.95, 7.45) {\texttt{p08}};
+
+  \draw[hrFlowBlue] (ar1.east) -- (pr2.west);
+  \draw[hrFlowTeal] (ar2.east) -- (pr1.west);
+  \draw[hrFlowAmber] (ar3.east) -- (pr3.west);
+  \node[hrSub, anchor=north] at (5.75, 7.05) {eliminates WAR / WAW};
+
+  \draw[hrFlowBlue] (3.82, 8.20) -- (4.12, 8.20);
+  \draw[hrFlowBlue] (7.38, 8.20) -- (7.68, 8.20);
+
+  % ============================================================================
+  % STAGE 3: RESERVATION STATIONS / ISSUE QUEUE (x = 8.2 .. 11.6)
+  % ============================================================================
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, anchor=south west] at (9.65, 9.65) {Issue Queue (RS)};
+  % Authentic 3-row Tag-Wakeup Reservation Station Table
+  \node[hrCell, fill=hrSlateFill, minimum width=0.82cm, minimum height=0.34cm, font=\fontsize{6}{6.5}\selectfont\bfseries] (rh1) at (8.68, 9.25) {op};
+  \node[hrCell, fill=hrSlateFill, minimum width=0.92cm, minimum height=0.34cm, font=\fontsize{6}{6.5}\selectfont\bfseries, right=0pt of rh1] (rh2) {src1};
+  \node[hrCell, fill=hrSlateFill, minimum width=0.92cm, minimum height=0.34cm, font=\fontsize{6}{6.5}\selectfont\bfseries, right=0pt of rh2] (rh3) {src2};
+  \node[hrCell, fill=hrSlateFill, minimum width=0.58cm, minimum height=0.34cm, font=\fontsize{6}{6.5}\selectfont\bfseries, right=0pt of rh3] (rh4) {rdy};
+
+  % Row 1: Ready (green)
+  \node[hrCell, fill=white, minimum width=0.82cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, below=0pt of rh1] (r1a) {\texttt{lw}};
+  \node[hrCell, fill=hrGreenPale, minimum width=0.92cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of r1a] (r1b) {\texttt{p04}};
+  \node[hrCell, fill=hrGreenPale, minimum width=0.92cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of r1b] (r1c) {\texttt{\#0}};
+  \node[hrCell, fill=hrGreenFill, minimum width=0.58cm, minimum height=0.38cm, font=\scriptsize, right=0pt of r1c] (r1d) {\hrCheck};
+
+  % Row 2: Waiting on p14 tag (amber wakeup!)
+  \node[hrCell, fill=white, minimum width=0.82cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, below=0pt of r1a] (r2a) {\texttt{add}};
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, text=hrAmber, minimum width=0.92cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont\bfseries, right=0pt of r2a] (r2b) {\texttt{p14?}};
+  \node[hrCell, fill=hrGreenPale, minimum width=0.92cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of r2b] (r2c) {\texttt{p11}};
+  \node[hrCell, fill=hrAmberPale, minimum width=0.58cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of r2c] (r2d) {$\dots$};
+
+  % Row 3: Branch speculative
+  \node[hrCell, fill=white, minimum width=0.82cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, below=0pt of r2a] (r3a) {\texttt{beq}};
+  \node[hrCell, fill=hrAmberPale, minimum width=0.92cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of r3a] (r3b) {\texttt{p29?}};
+  \node[hrCell, fill=hrGreenPale, minimum width=0.92cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of r3b] (r3c) {\texttt{x0}};
+  \node[hrCell, fill=hrAmberPale, minimum width=0.58cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of r3c] (r3d) {$\dots$};
+
+  \node[hrSub, text=hrTeal, anchor=north] at (9.88, 7.65) {out-of-order wake-up};
+  \draw[hrFlowBlue] (8.02, 8.45) -- (8.22, 8.45);
+  \draw[hrFlowTeal] (11.54, 8.45) -- (11.74, 8.45);
+
+  % ============================================================================
+  % STAGE 4: PARALLEL EXECUTION UNITS + NATURAL CONVERGENCE ONTO CDB (x = 12.2 .. 15.6)
+  % ============================================================================
+  \node[hrLbl, text=hrBlue, font=\footnotesize\bfseries, anchor=south] at (13.65, 9.65) {Exec Units};
+  % 3 Parallel Functional Units fanned cleanly from IS/EX latch!
+  \hrJunc{12.38}{8.20}{hrBlue}
+  \draw[hrBlue, line width=0.8pt] (12.08, 8.20) -- (12.38, 8.20);
+
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, text=hrBlue, font=\scriptsize\bfseries, minimum width=1.85cm, minimum height=0.52cm]
+    (fu1) at (13.72, 9.15) {ALU / Branch};
+  \node[hrCell, draw=hrTeal, fill=hrTealFill, text=hrTeal, font=\scriptsize\bfseries, minimum width=1.85cm, minimum height=0.52cm]
+    (fu2) at (13.72, 8.20) {LSU / D-Cache};
+  \node[hrCell, draw=hrViolet, fill=hrVioletFill, text=hrViolet, font=\scriptsize\bfseries, minimum width=1.85cm, minimum height=0.52cm]
+    (fu3) at (13.72, 7.25) {FPU / Mul};
+
+  \draw[hrFlowBlue, rounded corners=2.5pt] (12.38, 8.20) |- (fu1.west);
+  \draw[hrFlowTeal] (12.38, 8.20) -- (fu2.west);
+  \draw[hrFlow, draw=hrViolet, rounded corners=2.5pt] (12.38, 8.20) |- (fu3.west);
+
+  % Natural Bundled Convergence of all 3 Exec Units onto CDB Trunk at (15.42, 8.20)!
+  \hrJunc{15.42}{8.20}{hrTeal}
+  \draw[hrTeal, line width=0.8pt, rounded corners=2.5pt] (fu1.east) -| (15.42, 8.20);
+  \draw[hrTeal, line width=0.8pt] (fu2.east) -- (15.42, 8.20);
+  \draw[hrTeal, line width=0.8pt, rounded corners=2.5pt] (fu3.east) -| (15.42, 8.20);
+
+  % ============================================================================
+  % STAGE 5: CIRCULAR REORDER BUFFER (ROB) & IN-ORDER COMMIT (x = 16.2 .. 20.4)
+  % ============================================================================
+  \hrRobRing{17.95}{8.12}{1.08}{0.52}{hrBlue}{hrBlueFill}
+  \node[hrSub, text=hrGreen, font=\scriptsize\bfseries, anchor=west] at (19.12, 8.85) {\hrCheck\ head};
+  \draw[hrFlowGreen] (18.92, 8.65) -- (19.55, 8.65);
+  \node[hrSub, text=hrGreen, anchor=west] at (19.12, 8.38) {in-order};
+  \node[hrSub, text=hrGreen, anchor=west] at (19.12, 8.08) {commit};
+  \node[hrSub, text=hrAmber, anchor=east] at (16.82, 8.88) {tail};
+  \node[hrRejLbl, anchor=north] at (17.95, 6.95) {\hrCross\ squash spec.};
+
+  % ============================================================================
+  % 3. BOTTOM BRANCH-MISPREDICT FLUSH BUS (y = 5.45)
+  % ============================================================================
+  \draw[hrRed, densely dashed, line width=0.85pt, rounded corners=3pt]
+    (13.72, 6.96) -- (13.72, 5.48) -- (1.68, 5.48);
+  \draw[hrReject] (1.68, 5.48) -- (1.68, 6.32);
+  \draw[hrReject] (5.75, 5.48) -- (5.75, 6.65);
+  \draw[hrReject] (13.72, 5.48) -- (17.95, 5.48) -- (17.95, 6.52);
+  \hrJunc{5.75}{5.48}{hrRed}\hrJunc{13.72}{5.48}{hrRed}
+  \node[hrRejLbl, fill=white, inner xsep=4pt] at (9.85, 5.48)
+    {\hrCross\ branch mispredict: flush ROB + rollback RAT + redirect PC};
+
+  % Divider hairline between Datapath (a) and Cycle Waterfall (b)
+  \draw[hrDivider, line width=0.6pt] (0.10, 4.68) -- (20.45, 4.68);
+
+  % ============================================================================
+  % 4. BOTTOM HALF (b): 2D CYCLE-BY-CYCLE PIPELINE TIMING WATERFALL (y = 0.2 .. 4.4)
+  % ============================================================================
+  \node[font=\footnotesize\bfseries, text=hrInk, anchor=west] at (0.10, 4.35)
+    {(b) Cycle-by-Cycle Pipeline Timing Waterfall};
+
+  % Cycle Column Headers C1 .. C10 (x = 4.2 + (c-1)*1.55)
+  \foreach \c in {1,...,10}{
+    \pgfmathsetmacro{\cx}{4.20 + (\c-1)*1.55}
+    \node[hrSub, font=\scriptsize\bfseries, text=hrSlate] at (\cx+0.68, 3.85) {C\c};
+    \draw[hrGridLine, line width=0.35pt] (\cx, 0.55) -- (\cx, 3.65);
+  }
+  \draw[hrGridLine, line width=0.35pt] (19.70, 0.55) -- (19.70, 3.65);
+
+  % Instruction Row Labels
+  \node[hrLbl, anchor=east] at (4.02, 3.28) {\texttt{I1: lw x1,0(x2)}};
+  \node[hrLbl, anchor=east] at (4.02, 2.52) {\texttt{I2: add x3,x1,x4}};
+  \node[hrLbl, anchor=east] at (4.02, 1.76) {\texttt{I3: beq x3,x0,L}};
+  \node[hrLbl, text=hrRed, anchor=east] at (4.02, 1.00) {\texttt{I4: sub x5,x6,x7}};
+
+  % Helper row tiles: I1 (y = 3.04 .. 3.52)
+  \foreach \c/\lbl/\st/\fl in {1/F/hrBlue/hrBluePale, 2/D/hrBlue/hrBlueFill, 3/R/hrTeal/hrTealPale, 4/X/hrTeal/hrTealFill, 5/M/hrTeal/hrTealFill, 6/W/hrAmber/hrAmberFill, 7/C/hrGreen/hrGreenFill}{
+    \pgfmathsetmacro{\cx}{4.20 + (\c-1)*1.55 + 0.08}
+    \draw[\st, fill=\fl, line width=0.55pt, rounded corners=1pt] (\cx, 3.04) rectangle (\cx+1.38, 3.52);
+    \node[font=\scriptsize\bfseries, text=\st] at (\cx+0.69, 3.28) {\lbl};
+  }
+
+  % I2: RAW stall on p14 at C5, CDB wake-up forward into X at C6!
+  \foreach \c/\lbl/\st/\fl in {2/F/hrBlue/hrBluePale, 3/D/hrBlue/hrBlueFill, 4/R/hrTeal/hrTealPale, 5/stall/hrAmber/hrAmberPale, 6/X/hrTeal/hrTealFill, 7/W/hrAmber/hrAmberFill, 8/C/hrGreen/hrGreenFill}{
+    \pgfmathsetmacro{\cx}{4.20 + (\c-1)*1.55 + 0.08}
+    \draw[\st, fill=\fl, line width=0.55pt, rounded corners=1pt] (\cx, 2.28) rectangle (\cx+1.38, 2.76);
+    \node[font=\scriptsize\bfseries, text=\st] at (\cx+0.69, 2.52) {\lbl};
+  }
+  % CDB forward arrow from I1(M/W) -> I2(X)
+  \draw[hrFlowTeal, line width=0.95pt] (4.20+4*1.55+1.38, 3.04) -- (4.20+5*1.55+0.25, 2.76);
+
+  % I3: Branch resolves mispredict at C7!
+  \foreach \c/\lbl/\st/\fl in {3/F/hrBlue/hrBluePale, 4/D/hrBlue/hrBlueFill, 5/R/hrTeal/hrTealPale, 6/stall/hrAmber/hrAmberPale, 7/X!/hrRed/hrRedFill, 8/W/hrAmber/hrAmberFill, 9/C/hrGreen/hrGreenFill}{
+    \pgfmathsetmacro{\cx}{4.20 + (\c-1)*1.55 + 0.08}
+    \draw[\st, fill=\fl, line width=0.55pt, rounded corners=1pt] (\cx, 1.52) rectangle (\cx+1.38, 2.00);
+    \node[font=\scriptsize\bfseries, text=\st] at (\cx+0.69, 1.76) {\lbl};
+  }
+
+  % I4: Wrong-path speculative instruction -> FLUSHED at C7!
+  \foreach \c/\lbl/\st/\fl in {4/F/hrSlate/hrSlateFill, 5/D/hrSlate/hrSlateFill, 6/R/hrSlate/hrSlateFill, 7/flush/hrRed/hrRedFill}{
+    \pgfmathsetmacro{\cx}{4.20 + (\c-1)*1.55 + 0.08}
+    \draw[\st, fill=\fl, line width=0.55pt, rounded corners=1pt] (\cx, 0.76) rectangle (\cx+1.38, 1.24);
+    \node[font=\scriptsize\bfseries, text=\st] at (\cx+0.69, 1.00) {\lbl};
+  }
+  \draw[hrReject, line width=0.9pt] (4.20+6*1.55+0.77, 1.50) -- (4.20+6*1.55+0.77, 1.26);
+  \node[hrSub, text=hrGreen, font=\scriptsize\bfseries, anchor=west] at (16.75, 1.00) {\hrCheck\ ROB guarantees exact commit order};
+
+\end{tikzpicture}
+\end{document}

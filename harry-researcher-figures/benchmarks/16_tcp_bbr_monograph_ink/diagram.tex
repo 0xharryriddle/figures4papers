@@ -1,0 +1,144 @@
+% ==============================================================================
+% Benchmark 16: TCP BBR Congestion Control — Pure-White Monochrome Ink Monograph
+% Reference: Cardwell et al. (ACM Queue / CACM 2017)
+% STYLE 3: monograph-pure-ink (Pure White Paper, Palatino, Black Ink + 1 Accent)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}       % Classic Palatino textbook serif + matched math
+\usepackage{pifont}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,shapes.geometric}
+\input{hr_styles.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, >=Stealth]
+
+  % --- PURE WHITE PAPER (ZERO TINTED BACKGROUND, ZERO FAKE HEADER BANNER!) ---
+  % ============================================================================
+  % PANEL (a) LEFT: KLEINROCK DUAL-CURVE PHASE DIAGRAM (x = 0.2 .. 10.2)
+  % ============================================================================
+  \node[font=\footnotesize\scshape\bfseries, text=moInk, anchor=west] at (0.35, 9.85)
+    {(a) Delivery Rate \& RTT vs.\ Inflight Data};
+
+  % Top Sub-Axis: Delivery Rate vs. Inflight
+  \draw[moInk, line width=0.7pt, ->] (1.15, 5.55) -- (9.85, 5.55);
+  \draw[moInk, line width=0.7pt, ->] (1.15, 5.55) -- (1.15, 9.25);
+  \node[rotate=90, font=\scriptsize\itshape, text=moInk, anchor=south] at (0.88, 7.45) {Delivery rate};
+
+  % Vertical dashed boundaries: BDP (x=4.35) and BDP+Buffer (x=8.05)
+  \draw[moAccent, densely dashed, line width=0.65pt] (4.35, 1.25) -- (4.35, 8.95);
+  \draw[moRule, densely dashed, line width=0.55pt] (8.05, 1.25) -- (8.05, 8.95);
+
+  % Subtle engraving cross-hatching for Bufferbloat & Packet Drop
+  \fill[pattern=north east lines, pattern color=moRule!60] (4.35, 1.25) rectangle (8.05, 4.75);
+  \fill[pattern=dots, pattern color=moAccent!45] (8.05, 1.25) rectangle (9.55, 4.75);
+
+  % Delivery rate curve
+  \draw[moInk, line width=1.45pt] (1.15, 5.55) -- (4.35, 8.45) -- (9.55, 8.45);
+  \draw[moRule, densely dashed, line width=0.45pt] (1.15, 8.45) -- (4.35, 8.45);
+  \node[font=\scriptsize\itshape, text=moInk, anchor=east] at (1.08, 8.45) {$\text{BtlBw}$};
+
+  % Kleinrock optimal point (single vermilion accent!)
+  \fill[moAccent] (4.35, 8.45) circle (0.095);
+  \moLeader{4.35}{8.45}{5.35}{8.98}{west}{\textcolor{moAccent}{\textbf{Kleinrock point}}: max rate, min delay}
+
+  % Bottom Sub-Axis: Round-Trip Time vs. Inflight
+  \draw[moInk, line width=0.7pt, ->] (1.15, 1.25) -- (9.85, 1.25) node[below, font=\scriptsize\itshape, text=moInk, xshift=-0.4cm] {inflight data};
+  \draw[moInk, line width=0.7pt, ->] (1.15, 1.25) -- (1.15, 4.95);
+  \node[rotate=90, font=\scriptsize\itshape, text=moInk, anchor=south] at (0.88, 3.10) {Round-trip time};
+
+  % RTT curve
+  \draw[moInk, line width=1.45pt] (1.15, 2.05) -- (4.35, 2.05) -- (8.05, 4.45) -- (9.55, 4.45);
+  \node[font=\scriptsize\itshape, text=moInk, anchor=east] at (1.08, 2.05) {$\text{RTprop}$};
+  \fill[moAccent] (4.35, 2.05) circle (0.095);
+
+  \fill[moInk] (8.05, 4.45) circle (0.08);
+  \moLeader{8.05}{4.45}{6.15}{4.82}{east}{Loss-based TCP (fills buffer)}
+  \node[font=\scriptsize\itshape, text=moInk, fill=white, inner sep=1.5pt] at (6.20, 2.65) {bufferbloat queue};
+  \node[font=\scriptsize\itshape, text=moAccent, fill=white, inner sep=1.5pt] at (8.82, 2.95) {drop};
+
+  % Architectural Dimension Ticks along bottom (pure white!)
+  \moDimH{1.15}{4.35}{0.55}{$\text{BDP} = \text{BtlBw} \times \text{RTprop}$}
+  \moDimH{4.35}{8.05}{0.55}{queue excess}
+  \moDimH{8.05}{9.55}{0.55}{loss}
+
+  % Fine vertical hairline separating left & right panels
+  \draw[moRule, line width=0.45pt] (10.45, 0.35) -- (10.45, 9.95);
+
+  % ============================================================================
+  % PANEL (b) TOP-RIGHT: PHYSICAL BOTTLENECK PIPE ENGRAVING (x = 10.9 .. 19.5)
+  % ============================================================================
+  \node[font=\footnotesize\scshape\bfseries, text=moInk, anchor=west] at (10.95, 9.85)
+    {(b) Physical Pipe Geometry (Area $= \text{BDP}$)};
+
+  \draw[moInk, line width=0.9pt] (11.15, 8.95) -- (12.95, 8.95) -- (13.45, 8.45) -- (18.05, 8.45) -- (18.55, 8.95) -- (19.35, 8.95);
+  \draw[moInk, line width=0.9pt] (11.15, 6.85) -- (12.95, 6.85) -- (13.45, 7.35) -- (18.05, 7.35) -- (18.55, 6.85) -- (19.35, 6.85);
+
+  \fill[moTint] (13.45, 7.36) rectangle (18.05, 8.44);
+  \foreach \px in {13.75, 14.55, 15.35, 16.15, 16.95, 17.65}{
+    \draw[moInk, fill=white, line width=0.55pt] (\px, 7.48) rectangle (\px+0.34, 8.32);
+  }
+  \fill[pattern=north east lines, pattern color=moAccent!65] (12.85, 6.95) rectangle (13.38, 8.85);
+  \draw[moAccent, line width=0.6pt] (12.85, 6.95) rectangle (13.38, 8.85);
+  \moLeader{13.12}{8.85}{14.05}{9.35}{west}{\textcolor{moAccent}{excess queue} if $\text{rate} > \text{BtlBw}$}
+
+  \draw[<->, moMid, line width=0.45pt] (18.28, 7.35) -- (18.28, 8.45);
+  \node[font=\scriptsize\itshape, text=moInk, anchor=west] at (18.35, 7.90) {$\text{BtlBw}$};
+  \moDimH{13.45}{18.05}{6.82}{propagation delay $\text{RTprop}$}
+  \node[font=\scriptsize\itshape, text=moMid] at (11.95, 7.90) {paced};
+  \draw[moInk, line width=0.7pt, ->] (11.25, 8.25) -- (12.55, 8.25);
+
+  \draw[moRule, line width=0.45pt] (10.85, 6.15) -- (19.55, 6.15);
+
+  % ============================================================================
+  % PANEL (c) BOTTOM-RIGHT: BBR CONTROL LOOP & 8-CYCLE PROBEBW SPARKLINE
+  % ============================================================================
+  \node[font=\footnotesize\scshape\bfseries, text=moInk, anchor=west] at (10.95, 5.72)
+    {(c) Control Loop \& 8-Cycle \textsc{ProbeBW} Pacing Gain};
+
+  \node[rectangle, draw=moInk, fill=white, line width=0.7pt, minimum width=1.65cm, minimum height=0.56cm, font=\scriptsize\scshape\bfseries, text=moInk]
+    (st1) at (12.05, 4.65) {Startup};
+  \node[rectangle, draw=moInk, fill=white, line width=0.7pt, minimum width=1.55cm, minimum height=0.56cm, font=\scriptsize\scshape\bfseries, text=moInk]
+    (st2) at (14.45, 4.65) {Drain};
+  \node[rectangle, draw=moAccent, fill=moAccentTint, line width=0.9pt, minimum width=1.85cm, minimum height=0.56cm, font=\scriptsize\scshape\bfseries, text=moAccent]
+    (st3) at (17.25, 4.65) {ProbeBW};
+  \node[rectangle, draw=moInk, fill=moTint, line width=0.7pt, minimum width=1.85cm, minimum height=0.56cm, font=\scriptsize\scshape\bfseries, text=moInk]
+    (st4) at (17.25, 3.15) {ProbeRTT};
+
+  \draw[->, moInk, line width=0.75pt] (st1.east) -- (st2.west) node[midway, above, font=\fontsize{5.8}{6.4}\selectfont\itshape] {pipe full};
+  \draw[->, moInk, line width=0.75pt] (st2.east) -- (st3.west) node[midway, above, font=\fontsize{5.8}{6.4}\selectfont\itshape] {$\le \text{BDP}$};
+  \draw[->, moInk, line width=0.65pt, densely dashed] (17.65, 4.35) -- (17.65, 3.45) node[midway, right, font=\fontsize{5.8}{6.4}\selectfont\itshape] {10\,s stale};
+  \draw[->, moInk, line width=0.65pt, densely dashed] (16.85, 3.45) -- (16.85, 4.35) node[midway, left, font=\fontsize{5.8}{6.4}\selectfont\itshape] {200\,ms};
+
+  \node[font=\fontsize{6.2}{7}\selectfont\itshape, text=moMid, anchor=north] at (12.05, 4.25) {gain $2/\ln 2$};
+  \node[font=\fontsize{6.2}{7}\selectfont\itshape, text=moMid, anchor=north] at (14.45, 4.25) {gain $\ln 2/2$};
+
+  % 8-Cycle ProbeBW Pacing-Gain Sparkline
+  \node[font=\scriptsize\itshape, text=moInk, anchor=west] at (10.95, 2.48) {8-RTT pacing gain cycle:};
+  \draw[moInk, line width=0.6pt] (11.05, 0.78) -- (19.35, 0.78);
+  \draw[moRule, densely dashed, line width=0.45pt] (11.05, 1.63) -- (19.35, 1.63);
+  \node[font=\fontsize{5.8}{6.4}\selectfont\itshape, text=moMid, anchor=east] at (11.00, 1.63) {$1.0\times$};
+
+  \foreach \idx/\g/\col/\fl/\lbl in {%
+    0/1.25/moAccent/moAccentTint/1.25,%
+    1/0.75/moInk/moTint/0.75,%
+    2/1.00/moInk/white/1.0,%
+    3/1.00/moInk/white/1.0,%
+    4/1.00/moInk/white/1.0,%
+    5/1.00/moInk/white/1.0,%
+    6/1.00/moInk/white/1.0,%
+    7/1.00/moInk/white/1.0%
+  }{
+    \pgfmathsetmacro{\bx}{11.25 + \idx*1.00}
+    \pgfmathsetmacro{\bh}{0.85*\g}
+    \draw[\col, fill=\fl, line width=0.65pt] (\bx, 0.78) rectangle (\bx+0.78, 0.78+\bh);
+    \node[font=\fontsize{5.8}{6.4}\selectfont, text=\col, anchor=south] at (\bx+0.39, 0.81+\bh) {\lbl};
+  }
+  \node[font=\fontsize{6.2}{7}\selectfont\itshape, text=moAccent, anchor=north west] at (11.15, 0.64)
+    {probe $+25\%$, drain $-25\%$, cruise $6\,\text{RTT}$ at est.\ $\text{BtlBw}$};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,253 @@
+% ==============================================================================
+% hr_systems.tex — Systems, Networking, Distributed & Storage Micro-Primitives
+% Requires: hr_tokens.tex
+% ==============================================================================
+
+% Isometric 3D Block / Cube: \hrIsoCube{x}{y}{size}{stroke}{fill}
+\newcommand{\hrIsoCube}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\s}{#3}
+    \pgfmathsetmacro{\dx}{0.32*\s}
+    \pgfmathsetmacro{\dy}{0.26*\s}
+    % Front face
+    \fill[#5] (0,0) rectangle (\s,\s);
+    % Top face (lighter)
+    \fill[#5!55!white] (0,\s) -- (\dx,\s+\dy) -- (\s+\dx,\s+\dy) -- (\s,\s) -- cycle;
+    % Right face (slightly shaded)
+    \fill[#5!85!hrSlate] (\s,0) -- (\s+\dx,\dy) -- (\s+\dx,\s+\dy) -- (\s,\s) -- cycle;
+    % Outlines
+    \draw[#4, line width=0.55pt, line join=round]
+      (0,0) rectangle (\s,\s)
+      (0,\s) -- (\dx,\s+\dy) -- (\s+\dx,\s+\dy) -- (\s,\s)
+      (\s,0) -- (\s+\dx,\dy) -- (\s+\dx,\s+\dy);
+  \end{scope}
+}
+
+% Horizontal Isometric Block Chain:
+% \hrChainHoriz{x}{y}{count}{hiIdx}{hiStroke}{hiFill}
+\newcommand{\hrChainHoriz}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \node[hrSub, text=hrGray] at (-0.28, 0.22) {$\cdots$};
+    \foreach \i in {1,...,#3}{
+      \pgfmathsetmacro{\bx}{(\i-1)*0.78}
+      \ifnum\i=#4
+        \hrIsoCube{\bx}{0}{0.36}{#5}{#6}
+      \else
+        \hrIsoCube{\bx}{0}{0.36}{hrGray}{white}
+      \fi
+      \ifnum\i<#3
+        \pgfmathsetmacro{\ax}{\bx+0.48}
+        \pgfmathsetmacro{\nx}{\bx+0.77}
+        \draw[hrGray, line width=0.55pt] (\ax,0.22) -- (\nx,0.22);
+      \fi
+    }
+    \pgfmathsetmacro{\ex}{(#3-1)*0.78 + 0.72}
+    \node[hrSub, text=hrGray] at (\ex, 0.22) {$\cdots$};
+  \end{scope}
+}
+
+% Vertical Isometric Block Chain:
+% \hrChainVert{x}{y}{count}{hiIdx}{hiStroke}{hiFill}
+\newcommand{\hrChainVert}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \node[hrSub, text=hrGray] at (0.20, 0.56) {$\vdots$};
+    \foreach \i in {1,...,#3}{
+      \pgfmathsetmacro{\by}{-(\i-1)*0.68}
+      \ifnum\i=#4
+        \hrIsoCube{0}{\by}{0.33}{#5}{#6}
+      \else
+        \hrIsoCube{0}{\by}{0.33}{hrGray}{white}
+      \fi
+      \ifnum\i<#3
+        \pgfmathsetmacro{\ay}{\by-0.01}
+        \pgfmathsetmacro{\ny}{\by-0.25}
+        \draw[hrGray, line width=0.55pt] (0.18,\ay) -- (0.18,\ny);
+      \fi
+    }
+    \pgfmathsetmacro{\ey}{-(#3-1)*0.68 - 0.24}
+    \node[hrSub, text=hrGray] at (0.20, \ey) {$\vdots$};
+  \end{scope}
+}
+
+% Horizontal Slotted Gate / Sieve Array:
+% \hrGateSieveH{x}{y}{w}{h}{ncells}{stroke}{fill}
+\newcommand{\hrGateSieveH}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[#7] (0,0) rectangle (#3,#4);
+    \draw[#6, line width=0.6pt] (0,0) rectangle (#3,#4);
+    \pgfmathsetmacro{\step}{#3/#5}
+    \pgfmathtruncatemacro{\nmax}{#5-1}
+    \foreach \k in {1,...,\nmax}{
+      \draw[#6, line width=0.4pt] (\k*\step,0) -- (\k*\step,#4);
+    }
+  \end{scope}
+}
+
+% Vertical Slotted Gate / Sieve Array:
+% \hrGateSieveV{x}{y}{w}{h}{ncells}{stroke}{fill}
+\newcommand{\hrGateSieveV}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[#7] (0,0) rectangle (#3,#4);
+    \draw[#6, line width=0.6pt] (0,0) rectangle (#3,#4);
+    \pgfmathsetmacro{\step}{#4/#5}
+    \pgfmathtruncatemacro{\nmax}{#5-1}
+    \foreach \k in {1,...,\nmax}{
+      \draw[#6, line width=0.4pt] (0,\k*\step) -- (#3,\k*\step);
+    }
+  \end{scope}
+}
+
+% Horizontal Bounded Queue Bar (with filled tail cells):
+% \hrQueueBar{x}{y}{w}{h}{total}{filled}{fillColor}
+\newcommand{\hrQueueBar}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\step}{#3/#5}
+    \pgfmathtruncatemacro{\startFill}{#5-#6}
+    \fill[white] (0,0) rectangle (#3,#4);
+    \fill[#7] (\startFill*\step,0) rectangle (#3,#4);
+    \draw[hrSlate, line width=0.65pt] (0,0) rectangle (#3,#4);
+    \pgfmathtruncatemacro{\nmax}{#5-1}
+    \foreach \k in {1,...,\nmax}{
+      \draw[hrSlate, line width=0.4pt] (\k*\step,0) -- (\k*\step,#4);
+    }
+  \end{scope}
+}
+
+% Cylindrical FIFO Queue Pipe:
+% \hrQueuePipe{x}{y}{w}{h}{stroke}{fill}
+\newcommand{\hrQueuePipe}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\rx}{0.08}
+    \pgfmathsetmacro{\ry}{#4/2}
+    \fill[#6] (0,0) -- (#3,0) arc (-90:90:\rx cm and \ry cm) -- (0,#4) arc (90:270:\rx cm and \ry cm);
+    % Internal occupied slices on right half
+    \fill[#5!55!white] (0.45*#3,0) -- (#3,0) arc (-90:90:\rx cm and \ry cm) -- (0.45*#3,#4) -- cycle;
+    \draw[#5, line width=0.6pt] (0,0) -- (#3,0) (0,#4) -- (#3,#4);
+    \draw[#5, line width=0.6pt, fill=white] (0,\ry) ellipse (\rx cm and \ry cm);
+    \draw[#5, line width=0.6pt] (#3,0) arc (-90:90:\rx cm and \ry cm);
+    \draw[#5, line width=0.4pt] (0.45*#3,0) -- (0.45*#3,#4) (0.72*#3,0) -- (0.72*#3,#4);
+  \end{scope}
+}
+
+% Minimalist Laptop Client Icon: \hrLaptopIcon{x}{y}{scale}
+\newcommand{\hrLaptopIcon}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[hrInk, line width=0.7pt, fill=hrSlateFill, rounded corners=0.6pt] (-0.28,0.06) rectangle (0.28,0.40);
+    \draw[hrInk, line width=0.75pt, fill=hrInk] (-0.36,0) -- (0.36,0) -- (0.30,0.06) -- (-0.30,0.06) -- cycle;
+  \end{scope}
+}
+
+% Minimalist CPU / Compute Chip Icon: \hrChipIcon{x}{y}{scale}{stroke}{fill}
+\newcommand{\hrChipIcon}[5]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[#4, line width=0.65pt, fill=#5, rounded corners=0.8pt] (-0.24,-0.24) rectangle (0.24,0.24);
+    \draw[#4, line width=0.45pt] (-0.12,-0.12) rectangle (0.12,0.12);
+    \foreach \p in {-0.14, 0, 0.14}{
+      \draw[#4, line width=0.55pt] (\p,0.24) -- (\p,0.34) (\p,-0.24) -- (\p,-0.34);
+      \draw[#4, line width=0.55pt] (0.24,\p) -- (0.34,\p) (-0.24,\p) -- (-0.34,\p);
+    }
+  \end{scope}
+}
+
+% Durable Storage / WAL Disk Cylinder: \hrDiskCyl{x}{y}{w}{h}{stroke}{fill}
+\newcommand{\hrDiskCyl}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\rx}{#3/2}
+    \pgfmathsetmacro{\ry}{0.09}
+    \fill[#6] (-\rx,0) -- (-\rx,-#4) arc (180:360:\rx cm and \ry cm) -- (\rx,0) -- cycle;
+    \draw[#5, line width=0.65pt] (-\rx,0) -- (-\rx,-#4) arc (180:360:\rx cm and \ry cm) -- (\rx,0);
+    \draw[#5, line width=0.65pt, fill=#6!60!white] (0,0) ellipse (\rx cm and \ry cm);
+    \draw[#5, line width=0.35pt, opacity=0.65] (-\rx,-0.36*#4) arc (180:360:\rx cm and 0.7*\ry cm);
+    \draw[#5, line width=0.35pt, opacity=0.65] (-\rx,-0.68*#4) arc (180:360:\rx cm and 0.7*\ry cm);
+  \end{scope}
+}
+
+% TLS Padlock-in-Shield Icon: \hrTlsShield{x}{y}{scale}
+\newcommand{\hrTlsShield}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[hrInk, line width=0.7pt, fill=white, line join=round]
+      (0,0.32) -- (0.25,0.22) -- (0.22,-0.06) .. controls (0.18,-0.22) and (0.06,-0.29) .. (0,-0.34)
+      .. controls (-0.06,-0.29) and (-0.18,-0.22) .. (-0.22,-0.06) -- (-0.25,0.22) -- cycle;
+    \draw[hrInk, line width=0.55pt] (-0.07,0.02) -- (-0.07,0.10) arc (180:0:0.07) -- (0.07,0.02);
+    \fill[hrInk] (-0.10,-0.12) rectangle (0.10,0.03);
+    \fill[white] (0,-0.04) circle (0.025);
+  \end{scope}
+}
+
+% Relayer Radio Broadcast Tower Icon: \hrRelayerIcon{x}{y}{scale}
+\newcommand{\hrRelayerIcon}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[hrInk, line width=0.7pt, line cap=round] (0,-0.24) -- (0,0.12);
+    \draw[hrInk, line width=0.65pt] (-0.12,-0.24) -- (0,0.02) -- (0.12,-0.24);
+    \fill[hrInk] (0,0.13) circle (0.045);
+    \draw[hrInk, line width=0.55pt, line cap=round] (0.10,0.05) arc (-40:40:0.13);
+    \draw[hrInk, line width=0.55pt, line cap=round] (0.17,-0.01) arc (-45:45:0.21);
+    \draw[hrInk, line width=0.55pt, line cap=round] (-0.10,0.05) arc (220:140:0.13);
+    \draw[hrInk, line width=0.55pt, line cap=round] (-0.17,-0.01) arc (225:135:0.21);
+  \end{scope}
+}
+
+% Admission Gate Micro-Icons (Plug, Stack/Depth, Token Bucket, Magnifying Lens)
+\newcommand{\hrPlugIcon}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[hrInk, line width=0.65pt, fill=hrSlateFill] (-0.14,-0.06) rectangle (0.14,0.12);
+    \draw[hrInk, line width=0.65pt] (-0.07,0.12) -- (-0.07,0.24) (0.07,0.12) -- (0.07,0.24);
+    \draw[hrInk, line width=0.65pt] (0,-0.06) -- (0,-0.20);
+  \end{scope}
+}
+\newcommand{\hrStackIcon}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[hrBlue, line width=0.65pt] (-0.18,-0.14) -- (-0.18,0.16) (0.18,-0.14) -- (0.18,0.16) (-0.18,-0.14) -- (0.18,-0.14);
+    \fill[hrBlueFill] (-0.14,-0.11) rectangle (0.14,-0.03);
+    \fill[hrBlueMid!60] (-0.14,-0.01) rectangle (0.14,0.06);
+    \draw[hrRed, line width=0.55pt, densely dashed] (-0.22,0.12) -- (0.22,0.12);
+  \end{scope}
+}
+\newcommand{\hrBucketIcon}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[hrAmber, line width=0.65pt, fill=hrAmberPale] (-0.16,0.10) -- (-0.12,-0.16) -- (0.12,-0.16) -- (0.16,0.10) -- cycle;
+    \fill[hrAmberMid] (-0.07,0.05) circle (0.05) (0.06,0.06) circle (0.05) (0,-0.04) circle (0.05);
+  \end{scope}
+}
+\newcommand{\hrLensIcon}[3]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[hrInk, line width=0.7pt, fill=white] (-0.04,0.06) circle (0.13);
+    \draw[hrInk, line width=0.85pt, line cap=round] (0.06,-0.04) -- (0.20,-0.18);
+  \end{scope}
+}
+
+% --- Archetype A (Vertical Banded Spine) Rail & Divider Helpers ---
+% \hrVertBand{yTop}{yBot}{xLeft}{xRight}{label}{stroke}{fill}
+\newcommand{\hrVertBand}[7]{%
+  \pgfmathsetmacro{\ymid}{(#1+#2)/2}
+  \draw[#6, fill=#7, line width=0.6pt, rounded corners=1.2pt] (#3,#2+0.05) rectangle (#3+0.52,#1-0.05);
+  \node[rotate=90, font=\footnotesize\bfseries, text=#6, anchor=center] at (#3+0.26, \ymid) {#5};
+  \draw[hrDivider, line width=0.45pt] (#3+0.56, #2) -- (#4, #2);
+}
+
+% \hrOuterTrustRail{yTop}{yBot}{xLeft}{label}
+\newcommand{\hrOuterTrustRail}[4]{%
+  \pgfmathsetmacro{\ymid}{(#1+#2)/2}
+  \draw[hrSlate, fill=white, line width=0.6pt, rounded corners=1.2pt] (#3,#2+0.05) rectangle (#3+0.42,#1-0.05);
+  \node[rotate=90, font=\scriptsize\itshape, text=hrSlate, anchor=center] at (#3+0.21, \ymid) {#4};
+}
+
+% --- Archetype B (Horizontal Spine) Trust Bracket & Numbered Stage Footer ---
+% \hrTopTrustBracket{xL}{xR}{y}{label}
+\newcommand{\hrTopTrustBracket}[4]{%
+  \pgfmathsetmacro{\xm}{(#1+#2)/2}
+  \draw[hrSlate, densely dashed, line width=0.55pt] (#1,#3-0.14) -- (#1,#3) -- (#2,#3) -- (#2,#3-0.14);
+  \node[font=\small\bfseries, text=hrInk, fill=white, inner xsep=4pt] at (\xm, #3+0.24) {#4};
+}
+
+% \hrStageFoot{xL}{xR}{y}{num}{title}{drawRightArrow (0 or 1)}
+\newcommand{\hrStageFoot}[6]{%
+  \pgfmathsetmacro{\xm}{(#1+#2)/2}
+  \node[font=\footnotesize\bfseries, text=hrInk, anchor=south] at (\xm, #3+0.06) {%
+    \tikz[baseline=-0.65ex]{\node[hrCircNum]{#4};}\;#5%
+  };
+  \draw[hrGrayLight, densely dashed, line width=0.55pt] (#1+0.06,#3) -- (#2-0.06,#3);
+  \ifnum#6=1
+    \draw[hrDash, draw=hrSlate] (#2-0.06,#3) -- (#2+0.22,#3);
+  \fi
+}

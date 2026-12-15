@@ -1,0 +1,133 @@
+% ==============================================================================
+% Benchmark 06: Signal Protocol (X3DH + Double Ratchet) E2E Encrypted Messaging
+% Reference: Marlinspike & Perrin (Signal Spec 2016) / Cohn-Gordon et al. (EuroS&P 2017)
+% Archetype D: Multi-Party Swimlane Sequence Protocol (~6.8 in)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- 1. Left-Margin Cryptographic Phase Brackets (x = 0.25) ---
+  \hrRoundBracket{0.30}{12.35}{9.35}{Phase 1: X3DH Setup}{hrBlue}
+  \hrRoundBracket{0.30}{9.05}{4.70}{Phase 2: Double Ratchet}{hrAmber}
+  \hrRoundBracket{0.30}{4.40}{0.45}{Phase 3: Compromise \& Heal}{hrGreen}
+
+  % --- 2. Three Vertical Party Lifelines (Alice stops cleanly above bottom timeline) ---
+  \hrLifeline{3.55}{13.10}{1.72}{Alice (Initiator)}{hrBlue}{hrBlueFill}
+  \hrLifeline{9.60}{13.10}{0.40}{Untrusted Server / Eve}{hrRed}{hrRedPale}
+  \hrLifeline{15.65}{13.10}{0.40}{Bob (Responder)}{hrTeal}{hrTealFill}
+
+  % Faint phase divider hairlines across lifelines
+  \draw[hrDivider, densely dashed, line width=0.45pt] (0.55, 9.20) -- (18.45, 9.20);
+  \draw[hrDivider, densely dashed, line width=0.45pt] (0.55, 4.55) -- (18.45, 4.55);
+
+  % ============================================================================
+  % PHASE 1: X3DH ASYNCHRONOUS KEY AGREEMENT (y = 9.35 .. 12.35)
+  % ============================================================================
+  % Bob uploads Prekey Bundle to Untrusted Server
+  \node[hrCell, fill=hrTealFill, draw=hrTeal, minimum width=0.82cm, minimum height=0.38cm, font=\scriptsize] (pk1) at (11.65, 12.05) {$\text{IK}_B$};
+  \node[hrCell, fill=hrTealPale, draw=hrTeal, minimum width=0.88cm, minimum height=0.38cm, font=\scriptsize, right=0pt of pk1] (pk2) {$\text{SPK}_B$};
+  \node[hrCell, fill=white, draw=hrTeal, minimum width=0.88cm, minimum height=0.38cm, font=\scriptsize, right=0pt of pk2] (pk3) {$\text{OPK}_B$};
+  \draw[hrFlowTeal] (15.65, 12.05) -- (pk3.east);
+  \draw[hrFlowTeal] (pk1.west) -- (9.66, 12.05);
+  \node[hrSub, text=hrTeal, anchor=south] at (12.60, 12.28) {prekey bundle upload (signed)};
+
+  % Server forwards bundle to Alice
+  \draw[hrFlow] (9.55, 11.42) -- (3.62, 11.42) node[midway, above, hrSub] {fetch $(\text{IK}_B, \text{SPK}_B, \text{OPK}_B)$};
+
+  % Embedded local computation on Alice's lifeline: 4x X25519 Curve DH -> RK_0!
+  \draw[hrBlue, fill=white, line width=0.6pt, rounded corners=2pt] (0.62, 9.52) rectangle (3.40, 11.15);
+  \hrMiniEllipticCurve{0.82}{10.05}{1.32}{0.86}{hrBlue}
+  \node[hrHex, draw=hrAmber, fill=hrAmberFill, text=hrAmber, minimum size=0.66cm] (rk0) at (2.82, 10.48) {$\text{RK}_0$};
+  \draw[hrFlowBlue] (2.18, 10.48) -- (rk0.west);
+  \node[hrSub, text=hrBlue, anchor=north, font=\fontsize{6.2}{7}\selectfont] at (2.01, 9.98) {$\text{HKDF}(\text{DH}_1\|\dots\|\text{DH}_4)$};
+
+  % Initial encrypted message Alice -> Bob across Eve
+  \draw[hrFlowBlue, line width=0.9pt] (3.62, 9.85) -- (15.58, 9.85);
+  \node[hrCell, fill=hrBluePale, draw=hrBlue, font=\scriptsize] at (6.55, 9.85) {$\text{EK}_A,\,\text{OPK}_{\mathrm{id}},\,\text{AEAD}(m_0)$};
+
+  % Adversarial MITM tamper attempt on Eve's lifeline!
+  \hrFuzzerIcon{9.60}{10.55}{0.85}
+  \draw[hrReject] (9.60, 10.22) -- (9.60, 9.92);
+  \draw[hrReject] (9.90, 10.52) -- (10.45, 10.52) node[right, hrRejLbl, fill=white, inner xsep=2pt] {\hrCross\ MITM tamper: AEAD+AD fail};
+
+  % ============================================================================
+  % PHASE 2: SYMMETRIC KDF RATCHET + ASYMMETRIC DH RATCHET (y = 4.70 .. 9.05)
+  % ============================================================================
+  % Alice's Sending Chain KDF Ratchet (embedded on left of Alice's lifeline!)
+  \node[hrLbl, text=hrAmber, font=\footnotesize\bfseries, anchor=south] at (2.05, 8.58) {Sending Chain (KDF)};
+  \node[hrCell, draw=hrAmber, fill=hrAmberFill, minimum width=0.78cm, minimum height=0.38cm, font=\scriptsize] (ck1) at (1.15, 8.20) {$\text{CK}_1$};
+  \node[hrCell, draw=hrAmber, fill=hrAmberPale, minimum width=0.78cm, minimum height=0.38cm, font=\scriptsize] (ck2) at (2.38, 8.20) {$\text{CK}_2$};
+  \draw[hrFlowAmber] (ck1.east) -- (ck2.west);
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, minimum width=0.72cm, minimum height=0.32cm, font=\scriptsize] (mk1) at (1.15, 7.38) {$\text{MK}_1$};
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, minimum width=0.72cm, minimum height=0.32cm, font=\scriptsize] (mk2) at (2.38, 7.38) {$\text{MK}_2$};
+  \draw[hrFlowBlue] (ck1.south) -- (mk1.north);
+  \draw[hrFlowBlue] (ck2.south) -- (mk2.north);
+  \node[hrRejLbl, anchor=north] at (1.76, 7.12) {\hrCross\ zeroize old CK (FS)};
+
+  % Two out-of-order messages Alice -> Bob (crossing diagonals!)
+  \draw[hrFlowBlue] (3.62, 8.25) -- (15.58, 7.10) node[pos=0.35, above, sloped, hrSub, text=hrBlue, fill=white, inner sep=1pt] {$(\text{dh}_A^1,\,n{=}1,\,c_1)$ delayed};
+  \draw[hrFlowBlue] (3.62, 7.45) -- (15.58, 7.85) node[pos=0.64, above, sloped, hrSub, text=hrBlue, fill=white, inner sep=1pt] {$(\text{dh}_A^1,\,n{=}2,\,c_2)$ arrives first};
+
+  % Bob's Skipped-Key Buffer (right of Bob's lifeline!)
+  \hrQueueBar{16.05}{7.48}{2.20}{0.40}{5}{2}{hrTealMid!55}
+  \node[hrLbl, text=hrTeal, anchor=south] at (17.15, 7.94) {\texttt{MKSKIPPED}};
+  \node[hrSub, anchor=north] at (17.15, 7.40) {buffers $\text{MK}_1$ ($O(1)$)};
+
+  % Bob initiates Asymmetric DH Ratchet step back to Alice!
+  \hrCyclicRing{16.95}{5.75}{0.44}{8}{hrAmber}{hrAmberFill}
+  \node[hrLbl, text=hrAmber, anchor=south] at (16.95, 6.26) {DH Ratchet};
+  \node[hrHex, draw=hrAmber, fill=hrAmberFill, text=hrAmber, minimum size=0.64cm] (rk1) at (15.65, 5.75) {$\text{RK}_1$};
+  \draw[hrDashAmber] (16.46, 5.75) -- (rk1.east);
+  \node[hrSub, anchor=north] at (16.95, 5.24) {fresh $\text{dh}_B^1$};
+
+  \draw[hrFlowTeal, line width=0.9pt] (rk1.west) -- (3.62, 5.15);
+  \node[hrCell, fill=hrTealPale, draw=hrTeal, font=\scriptsize] at (9.60, 5.45) {reply $(\text{dh}_B^1,\,n{=}1,\,\text{AEAD}(r_1))$};
+
+  % ============================================================================
+  % PHASE 3: STATE COMPROMISE & POST-COMPROMISE HEAL (y = 0.45 .. 4.40)
+  % ============================================================================
+  % Adversarial State Compromise Burst at t
+  \hrFuzzerIcon{7.20}{3.75}{0.88}
+  \draw[hrReject, line width=0.95pt] (3.62, 3.75) -- (6.82, 3.75);
+  \node[hrPillRed, font=\scriptsize] at (9.60, 3.75) {Compromise: steals $\text{CK}_2$};
+  \draw[hrReject] (7.52, 3.75) -- (8.12, 3.75);
+
+  % Alice generates FRESH ephemeral DH key dh_A^2 -> heals Root Key RK_2!
+  \hrKeyIcon{1.85}{2.65}{1.05}{hrGreen}
+  \node[hrLbl, text=hrGreen, anchor=south] at (1.85, 2.92) {fresh $\text{dh}_A^2$};
+  \node[hrHex, draw=hrGreen, fill=hrGreenFill, text=hrGreen, minimum size=0.72cm] (rk2) at (3.55, 2.55) {$\text{RK}_2$};
+  \draw[hrFlowGreen] (2.25, 2.65) -- (rk2.west);
+  \node[hrSub, text=hrGreen, anchor=north, font=\fontsize{6.2}{7}\selectfont] at (1.92, 2.25) {$\text{KDF}(\text{RK}_1, \text{DH}(\text{dh}_A^2,\text{dh}_B^1))$};
+
+  % Healed Message Alice -> Bob
+  \draw[hrFlowGreen, line width=0.95pt] (rk2.east) -- (15.58, 2.55);
+  \node[hrPillGreen, font=\scriptsize] at (6.80, 2.55) {healed $(\text{dh}_A^2,\,c_3)$};
+
+  % Eve blocked from deriving RK_2!
+  \draw[hrReject] (9.60, 3.45) -- (9.60, 2.78);
+  \node[hrRejLbl, fill=white, draw=hrRed, rounded corners=1.5pt, inner xsep=3pt, inner ysep=1.2pt]
+    at (10.75, 1.82) {\hrCross\ Eve cannot derive $\text{RK}_2$ (PCS healed!)};
+  \draw[hrReject] (9.60, 2.48) -- (9.60, 2.04);
+
+  % Bottom Right: Verified Signal Security Guarantees Card
+  \hrContractCard{15.95}{0.62}{2.45}{2.32}{hrInk}{white}{Guarantees}{%
+    \hrCheck\ Forward secrecy\\
+    \hrCheck\ PCS self-heal\\
+    \hrCheck\ Async X3DH\\
+    \hrCheck\ Out-of-order\\
+    \hrCheck\ Untrusted relay}
+
+  % Bottom Left: Forward vs. Post-Compromise Timeline Number Line!
+  \hrNumberLine{0.85}{1.15}{5.40}{$t_0$ (FS)}{$t^*$ (leak)}{$t_2$ (PCS)}{0.52}{hrRed}
+  \fill[hrGreen] (0.85+0.88*5.40, 1.15) circle (0.08);
+  \node[hrSub, text=hrInk, anchor=south] at (3.55, 1.32) {secrecy recovery timeline};
+
+\end{tikzpicture}
+\end{document}

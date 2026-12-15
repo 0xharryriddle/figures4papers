@@ -1,0 +1,353 @@
+% ==============================================================================
+% Benchmark 20: DeepSeek-V4.1-Flash — Asymmetric CED, CSA2 & Engram Architecture
+% Reference: DeepSeek-AI (2026), "DeepSeek-V4.1-Flash: Pushing the Limits of
+%            KV Cache Compression" (arXiv:2609.19969)
+% STYLE 2: ml-illustrator-sans (Pure White, Visual-First Mechanics, 100% Connected)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\usepackage[scaled=0.90]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\input{hr_styles.tex}
+
+% Local visual micro-primitive: Mini MLP Expert Diamond/Hourglass (Active vs Inactive)
+\newcommand{\cedMlp}[4]{%
+  \begin{scope}[shift={(#1,#2)}, scale=0.56]
+    \ifnum#4=1
+      \foreach \ya in {-0.26,0,0.26}{
+        \foreach \yb in {-0.38,0,0.38}{
+          \draw[ilBlack!65, line width=0.38pt] (-0.38,\ya) -- (0,\yb) -- (0.38,\ya);
+        }
+      }
+      \foreach \ya in {-0.26,0,0.26}{
+        \draw[ilBlack, fill=#3, line width=0.55pt] (-0.38,\ya) circle (0.08);
+        \draw[ilBlack, fill=#3, line width=0.55pt] (0.38,\ya) circle (0.08);
+      }
+      \foreach \yb in {-0.38,0,0.38}{
+        \draw[ilBlack, fill=#3, line width=0.55pt] (0,\yb) circle (0.08);
+      }
+    \else
+      \foreach \ya in {-0.26,0,0.26}{
+        \foreach \yb in {-0.38,0,0.38}{
+          \draw[ilBlack!22, densely dashed, line width=0.28pt] (-0.38,\ya) -- (0,\yb) -- (0.38,\ya);
+        }
+      }
+      \foreach \ya in {-0.26,0,0.26}{
+        \draw[ilBlack!38, fill=white, line width=0.45pt] (-0.38,\ya) circle (0.075);
+        \draw[ilBlack!38, fill=white, line width=0.45pt] (0.38,\ya) circle (0.075);
+      }
+      \foreach \yb in {-0.38,0,0.38}{
+        \draw[ilBlack!38, fill=white, line width=0.45pt] (0,\yb) circle (0.075);
+      }
+    \fi
+  \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % 1. FAR LEFT: MULTIMODAL PROMPT UNROLLING + CONNECTED ENGRAM O(1) LOOKUP
+  % ============================================================================
+  \node[font=\footnotesize\bfseries\sffamily, text=ilSkyTxt, anchor=south west] at (0.15, 7.62)
+    {Multimodal Prompt ($\le$1M)};
+
+  % 3x3 Vision Patch Mosaic physically unrolling via curved arrow into Token Strip!
+  \foreach \r/\cols in {0/{ilSky,ilSky!55!white,ilOlive}, 1/{ilSky!55!white,ilButter,ilSky}, 2/{ilOlive,ilSky,ilRose}}{
+    \foreach \fc [count=\c from 0] in \cols{
+      \draw[ilBlack, fill=\fc, line width=0.45pt] (0.18+\c*0.28, 6.66+\r*0.28) rectangle (0.46+\c*0.28, 6.94+\r*0.28);
+    }
+  }
+  \draw[ilBlack, line width=0.75pt] (0.18, 6.66) rectangle (1.02, 7.50);
+  % Curved patch-flatten arrow into token sequence!
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilSkyTxt, line width=0.8pt]
+    (1.06, 7.08) .. controls (1.28, 7.08) .. (1.46, 7.08);
+
+  % Unified Prompt Token Sequence Strip (visual + tool + text tokens!)
+  \draw[ilBlack, fill=ilSky, line width=0.75pt] (1.50, 6.84) rectangle (2.08, 7.32);
+  \draw[ilBlack, fill=ilOlive, line width=0.75pt] (2.08, 6.84) rectangle (2.78, 7.32);
+  \draw[ilBlack, fill=ilOlive, line width=0.75pt] (2.78, 6.84) rectangle (3.48, 7.32);
+  \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\ttfamily, text=ilBlack] at (1.79, 7.08) {img};
+  \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\ttfamily, text=ilBlack] at (2.43, 7.08) {w\textsubscript{t-1}};
+  \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\ttfamily, text=ilBlack] at (3.13, 7.08) {w\textsubscript{t}};
+
+  % Wide Block-Arrow directly into Causal Encoder Spine!
+  \ilBlockArrowH{3.56}{7.08}{4.32}{7.08}{ilOlive}
+
+  % --- CONNECTED ENGRAM CONDITIONAL MEMORY (196B O(1) N-GRAM HASH LOOKUP!) ---
+  % N-gram curly tap bracket directly grabbing [w_{t-1}, w_t] off the prompt strip!
+  \draw[ilButterTxt, line width=0.8pt] (2.15, 6.78) -- (2.15, 6.62) -- (3.42, 6.62) -- (3.42, 6.78);
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilButterTxt, line width=0.8pt] (2.78, 6.62) -- (2.78, 5.74);
+  \node[font=\fontsize{5.6}{6.2}\selectfont\itshape\sffamily, text=ilButterTxt, anchor=east] at (2.70, 6.18) {N-gram};
+
+  % Hash Diamond Node (h_1, h_2) shooting TWO arrows directly into the EXACT 2 hit rows!
+  \draw[ilBlack, fill=ilButter, line width=0.75pt] (2.78, 5.72) -- (3.32, 5.38) -- (2.78, 5.04) -- (2.24, 5.38) -- cycle;
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilBlack] at (2.78, 5.38) {$h_1, h_2$};
+
+  % Slim Vertical Engram Memory Bank (NO bulky outer card — clean slotted table!)
+  \node[font=\scriptsize\bfseries\sffamily, text=ilButterTxt, anchor=south west] at (0.15, 4.62)
+    {Engram Bank (196B)};
+  \foreach \r in {0,...,5}{
+    \pgfmathtruncatemacro{\hit}{(\r==1 || \r==4) ? 1 : 0}
+    \ifnum\hit=1
+      \draw[ilBlack, fill=ilButter, line width=0.8pt] (0.20, 2.38+\r*0.36) rectangle (2.18, 2.70+\r*0.36);
+    \else
+      \draw[ilBlack!45, fill=white, line width=0.45pt] (0.20, 2.38+\r*0.36) rectangle (2.18, 2.70+\r*0.36);
+    \fi
+  }
+  \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\sffamily, text=ilButterTxt] at (1.19, 3.98) {hit $e_{h_1}$};
+  \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\sffamily, text=ilButterTxt] at (1.19, 2.90) {hit $e_{h_2}$};
+  \node[font=\fontsize{5.6}{6.2}\selectfont\sffamily, text=ilGray, anchor=north] at (1.19, 2.28)
+    {$O(1)$ DRAM/HBM lookup};
+
+  % EXACT arrows from Hash diamond landing straight onto the 2 highlighted hit rows!
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilButterTxt, line width=0.8pt, rounded corners=3pt]
+    (2.48, 5.18) -- (2.48, 3.98) -- (2.20, 3.98);
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilButterTxt, line width=0.8pt, rounded corners=3pt]
+    (2.68, 5.08) -- (2.68, 2.90) -- (2.20, 2.90);
+
+  % Retrieved vectors exit the 2 hit rows -> Sigmoid Gate Curve \sigma -> \odot -> (+) on Encoder spine!
+  \draw[ilBlack, fill=ilButter!60!white, line width=0.7pt] (3.32, 3.44) circle (0.28);
+  % Crisp mini sigmoid S-curve drawn inside the gate circle!
+  \draw[ilBlack, line width=0.75pt] plot[domain=-0.18:0.18, samples=20] ({3.32+\x}, {3.44 + 0.14*(2/(1+exp(-16*\x))-1)});
+  \node[font=\fontsize{5.5}{6}\selectfont\bfseries\sffamily, text=ilButterTxt, anchor=north] at (3.32, 3.12) {$\sigma$ gate};
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilButterTxt, line width=0.75pt] (2.18, 3.98) -- (3.04, 3.52);
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilButterTxt, line width=0.75pt] (2.18, 2.90) -- (3.04, 3.36);
+
+  % Gated Engram output wires straight into the Encoder's (+) fusion node (L1, L14) — ZERO dead end!
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilButterTxt, line width=0.85pt, rounded corners=4pt]
+    (3.60, 3.44) -- (4.76, 3.44) -- (4.76, 6.86);
+  \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\sffamily, text=ilButterTxt, fill=white, inner sep=1.5pt]
+    at (4.76, 5.15) {L1, 14};
+
+  % ============================================================================
+  % 2. CENTER-LEFT: CAUSAL ENCODER TRUNK (20 LAYERS, PREFILL-ONLY, 8B ACTIVE)
+  % ============================================================================
+  \draw[ilBlack, densely dashed, line width=0.8pt, rounded corners=8pt] (4.38, 1.38) rectangle (9.62, 8.22);
+  \node[font=\footnotesize\bfseries\sffamily, text=ilOliveTxt, anchor=north] at (7.00, 1.24)
+    {Causal Encoder (20L $\cdot$ Prefill-Only $\cdot$ 8B active)};
+
+  % Single-Pass Mega-mHC Continuous Skip Arc across the Encoder!
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilButterTxt, line width=1.15pt, rounded corners=4pt]
+    (4.76, 7.30) -- (4.76, 7.82) -- (9.24, 7.82) -- (9.24, 5.70);
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilButterTxt, fill=white, inner xsep=3pt]
+    at (7.00, 7.82) {Single-Pass Mega-mHC (fused residual)};
+
+  % Active Encoder Spine: Input -> (+) Engram Fuse -> SWA Causal Matrix -> 8B MoE Fan -> (+) Output!
+  \draw[ilBlack, fill=ilButter, line width=0.75pt] (4.76, 7.08) circle (0.20);
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries, text=ilBlack] at (4.76, 7.08) {$+$};
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilBlack, line width=0.85pt, rounded corners=3pt]
+    (4.96, 7.08) -- (5.92, 7.08) -- (5.92, 6.26);
+
+  % (A) SWA CAUSAL LOWER-TRIANGULAR MATRIX + BOUNDED REPLAY (REAL VISUAL MATRIX!)
+  \node[font=\scriptsize\bfseries\sffamily, text=ilOliveTxt, anchor=south] at (6.08, 6.28)
+    {Causal SWA Mask};
+  \begin{scope}[shift={(5.18, 4.30)}]
+    % 6x6 causal attention matrix: upper=masked, old lower-left=dashed gray (not on SSD), diagonal band=active SWA!
+    \foreach \r in {0,...,5}{
+      \foreach \c in {0,...,5}{
+        \pgfmathtruncatemacro{\rowidx}{5-\r}
+        \pgfmathtruncatemacro{\dist}{\rowidx - \c}
+        \ifnum\dist<0
+          \fill[white] (\c*0.30, \r*0.30) rectangle (\c*0.30+0.30, \r*0.30+0.30);
+          \draw[ilBlack!18, line width=0.25pt] (\c*0.30, \r*0.30) rectangle (\c*0.30+0.30, \r*0.30+0.30);
+        \else\ifnum\dist<2
+          % Active local SWA diagonal band! (tail rows in Rose for replay!)
+          \ifnum\rowidx>3
+            \fill[ilRose] (\c*0.30, \r*0.30) rectangle (\c*0.30+0.30, \r*0.30+0.30);
+          \else
+            \fill[ilOlive] (\c*0.30, \r*0.30) rectangle (\c*0.30+0.30, \r*0.30+0.30);
+          \fi
+          \draw[ilBlack, line width=0.45pt] (\c*0.30, \r*0.30) rectangle (\c*0.30+0.30, \r*0.30+0.30);
+        \else
+          % Older tokens discarded from SSD (dashed tint)
+          \fill[moTint] (\c*0.30, \r*0.30) rectangle (\c*0.30+0.30, \r*0.30+0.30);
+          \draw[ilBlack!35, densely dashed, line width=0.3pt] (\c*0.30, \r*0.30) rectangle (\c*0.30+0.30, \r*0.30+0.30);
+        \fi\fi
+      }
+    }
+    \draw[ilBlack, line width=0.8pt] (0,0) rectangle (1.80, 1.80);
+  \end{scope}
+
+  % Bounded SWA Replay curved arrow directly beneath the pink tail window (ZERO box!)
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilRoseTxt, line width=0.85pt]
+    (6.72, 4.24) .. controls (6.45, 3.62) and (5.68, 3.62) .. (5.52, 4.24);
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilRoseTxt, anchor=north, align=center]
+    at (6.08, 3.65) {SWA Bounded Replay\\[-1pt]\normalfont\color{ilGray}tail replay on miss (1/8 SSD)};
+
+  % Wire from SWA Matrix directly into Narrow 8B Sparse MoE Fan!
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilBlack, line width=0.85pt] (7.02, 5.20) -- (7.54, 5.20);
+
+  % (B) NARROW 8B ACTIVE PREFILL MoE FAN (2 active olive MLPs, 3 inactive dashed!)
+  \node[font=\scriptsize\bfseries\sffamily, text=ilOliveTxt, anchor=south] at (8.25, 6.32)
+    {8B MoE (lean)};
+  \fill[ilBlack] (7.58, 5.20) circle (0.05);
+  \cedMlp{8.28}{6.02}{ilOlive}{1}
+  \cedMlp{8.28}{5.20}{white}{0}
+  \cedMlp{8.28}{4.38}{ilOlive}{1}
+  \cedMlp{8.28}{3.56}{white}{0}
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilOliveTxt, line width=0.8pt] (7.58, 5.20) -- (7.98, 6.02);
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilOliveTxt, line width=0.8pt] (7.58, 5.20) -- (7.98, 4.38);
+
+  % Active MoE outputs converge cleanly -> Encoder (+) with Mega-mHC -> H^(20)!
+  \draw[ilBlack, fill=ilOlive, line width=0.75pt] (9.24, 5.48) circle (0.20);
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries, text=ilBlack] at (9.24, 5.48) {$+$};
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilOliveTxt, line width=0.8pt] (8.58, 6.02) -- (9.06, 5.58);
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilOliveTxt, line width=0.8pt] (8.58, 4.38) -- (9.06, 5.38);
+
+  % ============================================================================
+  % 3. CENTER BRIDGE: DIRECT FINAL-STATE FP4 (E2M1) KV PROJECTION & CACHE BANK
+  % ============================================================================
+  \ilBlockArrowH{9.70}{5.48}{10.22}{5.48}{ilSky}
+
+  % Tapered Projection Funnel with Real FP4 E2M1 4-Bit Layout Strip ([S|E|E|M])!
+  \ilTrapezoid{10.26}{5.48}{1.28}{2.95}{1.85}{ilSky}{\scriptsize\bfseries KV Proj.\\[-1pt]\fontsize{5.8}{6.4}\selectfont $H^{(20)}$}
+
+  % Real 4-bit FP4 (E2M1) Bit-Format Micro-Visual directly above funnel!
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilSkyTxt, anchor=south] at (10.90, 7.66)
+    {FP4 (E2M1)};
+  \foreach \bi/\bl/\bf in {0/S/ilRose, 1/E/ilButter, 2/E/ilButter, 3/M/ilSky}{
+    \draw[ilBlack, fill=\bf, line width=0.55pt] (10.28+\bi*0.31, 7.26) rectangle (10.59+\bi*0.31, 7.60);
+    \node[font=\fontsize{5.4}{6}\selectfont\bfseries\ttfamily, text=ilBlack] at (10.435+\bi*0.31, 7.43) {\bl};
+  }
+  \draw[-{Stealth[length=2.6pt,width=2pt]}, ilSkyTxt, densely dashed, line width=0.6pt] (10.90, 7.24) -- (10.90, 6.86);
+
+  % Shared Global FP4 KV Cache Bank (tall crisp slotted sky storage bank!)
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilSkyTxt, line width=0.9pt] (10.90, 4.20) -- (10.90, 3.68);
+  \foreach \s in {0,...,3}{
+    \draw[ilBlack, fill=ilSky, line width=0.7pt] (10.34, 2.38+\s*0.31) rectangle (11.46, 2.66+\s*0.31);
+  }
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilSkyTxt, align=center, anchor=north]
+    at (10.90, 2.30) {Global FP4 KV\\[-1pt]890 B/tok};
+
+  % ============================================================================
+  % 4. CENTER-RIGHT: CAUSAL DECODER TRUNK (20 LAYERS, AUTOREGRESSIVE, 16B ACTIVE)
+  % ============================================================================
+  \draw[ilBlack, densely dashed, line width=0.8pt, rounded corners=8pt] (12.02, 1.38) rectangle (17.65, 8.22);
+  \node[font=\footnotesize\bfseries\sffamily, text=ilSkyTxt, anchor=north] at (15.18, 1.24)
+    {Causal Decoder (20L $\cdot$ 16B active, $2{\times}$)};
+
+  % Single-Pass Mega-mHC Skip Arc connected cleanly from prev y_{<t} left rail -> Decoder (+)!
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilButterTxt, line width=1.15pt, rounded corners=4pt]
+    (12.22, 2.14) -- (12.22, 7.82) -- (17.28, 7.82) -- (17.28, 5.70);
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilButterTxt, fill=white, inner xsep=3pt]
+    at (14.84, 7.82) {Single-Pass Mega-mHC};
+
+  % --- REAL VISUAL CSA2 STATIC LAYER MODES (KV STRIPS + TREE INDEXER — ZERO TEXT BOXES!) ---
+  \node[font=\scriptsize\bfseries\sffamily, text=ilSkyTxt, anchor=south west] at (12.42, 6.88)
+    {CSA2 Cross-Layer Sharing};
+
+  % Direct sky KV read-bus wire from FP4 Global KV Bank right into CSA2 Full Layer!
+  \draw[-{Stealth[length=3.4pt,width=2.4pt]}, ilSkyTxt, line width=1.0pt, rounded corners=4pt]
+    (11.46, 3.12) -- (11.78, 3.12) -- (11.78, 6.24) -- (12.42, 6.24);
+
+  % (1) FULL LAYER: Own FP4 KV Strip + Hierarchical Sparse Indexer Tree selecting Top-k!
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\sffamily, text=ilSkyTxt, anchor=west] at (12.42, 6.56) {1. Full};
+  \foreach \c in {0,...,5}{
+    \pgfmathtruncatemacro{\sel}{(\c==1 || \c==4) ? 1 : 0}
+    \ifnum\sel=1
+      \draw[ilBlack, fill=ilSkyTxt!78!white, line width=0.7pt] (12.45+\c*0.28, 6.08) rectangle (12.71+\c*0.28, 6.38);
+    \else
+      \draw[ilBlack!50, fill=ilSky!35!white, line width=0.45pt] (12.45+\c*0.28, 6.08) rectangle (12.71+\c*0.28, 6.38);
+    \fi
+  }
+  % Mini Hierarchical Sparse Indexer Tree right next to Full KV strip!
+  \begin{scope}[shift={(14.66, 6.24)}]
+    \draw[ilBlack, line width=0.55pt] (0,0.22) -- (-0.26,-0.16) (0,0.22) -- (0.26,-0.16);
+    \draw[ilBlack, fill=ilButter, line width=0.55pt] (0,0.22) circle (0.075);
+    \draw[ilBlack, fill=ilSkyTxt!78!white, line width=0.55pt] (-0.26,-0.16) circle (0.075) (0.26,-0.16) circle (0.075);
+    \node[font=\fontsize{5.2}{5.8}\selectfont\sffamily, text=ilGray, anchor=north] at (0,-0.24) {Hier.\ Idx};
+  \end{scope}
+
+  % (2) REINDEX LAYER: Reused KV Strip (sky arrow down!) + Fresh Top-k Indexer Lens!
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\sffamily, text=ilButterTxt, anchor=west] at (12.42, 4.98) {2. Reindex};
+  \foreach \c in {0,...,5}{
+    \pgfmathtruncatemacro{\sel}{(\c==0 || \c==3) ? 1 : 0}
+    \ifnum\sel=1
+      \draw[ilBlack, fill=ilButterTxt!75!white, line width=0.7pt] (12.45+\c*0.28, 4.50) rectangle (12.71+\c*0.28, 4.80);
+    \else
+      \draw[ilBlack!45, densely dashed, fill=ilSky!22!white, line width=0.45pt] (12.45+\c*0.28, 4.50) rectangle (12.71+\c*0.28, 4.80);
+    \fi
+  }
+  \draw[ilBlack, fill=ilButter, line width=0.65pt] (14.42, 4.65) -- (14.66, 4.84) -- (14.90, 4.65) -- (14.66, 4.46) -- cycle;
+  \node[font=\fontsize{5.2}{5.8}\selectfont\sffamily, text=ilButterTxt, anchor=north] at (14.66, 4.42) {new top-$k$};
+
+  % (3) REUSE LAYER: Dual reuse wires — BOTH KV strip AND Top-k mask reused!
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\sffamily, text=ilOliveTxt, anchor=west] at (12.42, 3.40) {3. Reuse};
+  \foreach \c in {0,...,5}{
+    \pgfmathtruncatemacro{\sel}{(\c==0 || \c==3) ? 1 : 0}
+    \ifnum\sel=1
+      \draw[ilBlack, fill=ilOliveTxt!72!white, line width=0.7pt] (12.45+\c*0.28, 2.92) rectangle (12.71+\c*0.28, 3.22);
+    \else
+      \draw[ilBlack!40, densely dashed, fill=white, line width=0.45pt] (12.45+\c*0.28, 2.92) rectangle (12.71+\c*0.28, 3.22);
+    \fi
+  }
+  \node[font=\fontsize{5.2}{5.8}\selectfont\itshape\sffamily, text=ilOliveTxt, anchor=west] at (14.20, 3.07) {zero reindex};
+
+  % Vertical Cross-Layer Reuse Wires connecting Full -> Reindex -> Reuse cleanly!
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilSkyTxt, line width=0.85pt] (13.30, 6.06) -- (13.30, 5.14);
+  \node[font=\fontsize{5.3}{5.9}\selectfont\bfseries\sffamily, text=ilSkyTxt, anchor=west] at (13.36, 5.62) {reuse KV};
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilSkyTxt, line width=0.85pt] (13.30, 4.48) -- (13.30, 3.56);
+  \node[font=\fontsize{5.3}{5.9}\selectfont\bfseries\sffamily, text=ilSkyTxt, anchor=west] at (13.36, 4.04) {KV};
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilButterTxt, line width=0.85pt] (14.66, 4.18) -- (14.66, 3.30);
+  \node[font=\fontsize{5.3}{5.9}\selectfont\bfseries\sffamily, text=ilButterTxt, anchor=west] at (14.72, 3.74) {top-$k$};
+
+  % Connected Layer-Output Collector Bus from all 3 CSA2 layers -> Wide 16B Decode MoE Fan!
+  \draw[ilBlack!65, line width=0.7pt, rounded corners=2pt]
+    (15.05, 6.24) -- (15.26, 6.24) -- (15.26, 3.07) -- (15.08, 3.07);
+  \draw[ilBlack!65, line width=0.7pt] (14.94, 4.65) -- (15.26, 4.65);
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilBlack, line width=0.85pt] (15.26, 5.20) -- (15.56, 5.20);
+  \node[font=\scriptsize\bfseries\sffamily, text=ilLilacTxt, anchor=south] at (16.28, 6.72)
+    {16B MoE ($2{\times}$)};
+  \fill[ilBlack] (15.60, 5.20) circle (0.05);
+  \cedMlp{16.32}{6.36}{ilLilac}{1}
+  \cedMlp{16.32}{5.58}{ilLilac}{1}
+  \cedMlp{16.32}{4.80}{white}{0}
+  \cedMlp{16.32}{4.02}{ilLilac}{1}
+  \cedMlp{16.32}{3.24}{ilLilac}{1}
+  \foreach \yy in {6.36, 5.58, 4.02, 3.24}{
+    \draw[-{Stealth[length=2.6pt,width=1.9pt]}, ilLilacTxt, line width=0.75pt] (15.60, 5.20) -- (16.02, \yy);
+    \draw[-{Stealth[length=2.6pt,width=1.9pt]}, ilLilacTxt, line width=0.75pt] (16.62, \yy) -- (17.10, 5.48);
+  }
+  \draw[ilBlack, fill=ilLilac, line width=0.75pt] (17.28, 5.48) circle (0.20);
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries, text=ilBlack] at (17.28, 5.48) {$+$};
+
+  % Autoregressive Token Input y_{<t} feeding upward into BOTH CSA2 AND Mega-mHC skip rail!
+  \draw[ilBlack, fill=ilRose, line width=0.7pt] (12.16, 1.72) rectangle (13.34, 2.12);
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\sffamily, text=ilBlack] at (12.75, 1.92) {prev $y_{<t}$};
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilRoseTxt, line width=0.8pt] (12.88, 2.14) -- (12.88, 2.86);
+
+  % ============================================================================
+  % 5. FAR RIGHT: NEXT-TOKEN SOFTMAX DISTRIBUTION + AUTOREGRESSIVE FEEDBACK LOOP
+  % ============================================================================
+  \ilBlockArrowH{17.74}{5.48}{18.32}{5.48}{ilLilac}
+
+  % Real Softmax Probability Distribution Curve sampling Next Token y_t!
+  \begin{scope}[shift={(18.42, 4.76)}]
+    \draw[ilBlack, line width=0.7pt] (0,0) -- (2.15,0) (0,0) -- (0,1.42);
+    \foreach \bi/\bh/\bf in {0/0.20/ilGray!35, 1/0.42/ilGray!35, 2/1.18/ilRose, 3/0.35/ilGray!35, 4/0.16/ilGray!35}{
+      \draw[ilBlack, fill=\bf, line width=0.55pt] (0.14+\bi*0.38, 0) rectangle (0.40+\bi*0.38, \bh);
+    }
+    \node[font=\scriptsize\bfseries\sffamily, text=ilRoseTxt, anchor=south] at (1.03, 1.22) {next $y_t$};
+    \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\sffamily, text=ilBlack, anchor=north] at (1.08, -0.08)
+      {$p(y_t \mid x, y_{<t})$};
+  \end{scope}
+
+  % Crisp Dashed Autoregressive Loop routed cleanly down the OPEN GUTTER (x=18.02) — ZERO text crossing!
+  \draw[-{Stealth[length=3.5pt,width=2.5pt]}, ilRoseTxt, densely dashed, line width=0.85pt, rounded corners=5pt]
+    (19.45, 4.34) -- (19.45, 4.02) -- (18.02, 4.02) -- (18.02, 0.72) -- (12.48, 0.72) -- (12.48, 1.68);
+  \node[font=\fontsize{5.8}{6.4}\selectfont\itshape\sffamily, text=ilRoseTxt, fill=white, inner xsep=4pt]
+    at (15.42, 0.72) {autoregressive decode loop ($y_t \to y_{<t+1}$)};
+
+  % Single Compact Visual KV Compression Comparison Bar (like AlphaFold 3's pLDDT bar!)
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\sffamily, text=ilSkyTxt, anchor=south west] at (18.42, 3.22)
+    {Global KV / Token};
+  \draw[ilBlack!50, fill=ilButter, line width=0.55pt] (18.42, 2.86) rectangle (20.52, 3.12);
+  \node[font=\fontsize{5.4}{6}\selectfont\sffamily, text=ilButterTxt, anchor=east] at (20.46, 2.99) {V4-Flash (4$\times$)};
+  \draw[ilBlack, fill=ilSky, line width=0.75pt] (18.42, 2.48) rectangle (18.95, 2.74);
+  \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\sffamily, text=ilSkyTxt, anchor=west] at (19.02, 2.61) {890 B/tok};
+  \node[font=\fontsize{5.8}{6.4}\selectfont\sffamily, text=ilOliveTxt, anchor=west] at (18.42, 2.02)
+    {\hrCheck\ 552B (45T tok)};
+
+\end{tikzpicture}
+\end{document}

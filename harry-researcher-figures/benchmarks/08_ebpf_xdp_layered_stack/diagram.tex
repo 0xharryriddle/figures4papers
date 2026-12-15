@@ -1,0 +1,150 @@
+% ==============================================================================
+% Benchmark 08: Linux eBPF + XDP Kernel Verification & Zero-Copy Packet Stack
+% Reference: Høiland-Jørgensen et al. (CoNEXT 2018) / Linux Kernel BPF Verifier
+% Archetype F: Stratified Privilege Stack + Vertical Cut-Through Planes (~7.0 in)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_ml_ai.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % 1. FOUR HORIZONTAL PRIVILEGE STRATA (y = 0.0 .. 11.4, x = 0.0 .. 19.6)
+  % ============================================================================
+  \hrStratumBand{0.0}{19.6}{8.95}{11.40}{User Space}{Ring 3 (untrusted)}{hrSlate}{hrSlateFill}
+  \hrStratumBand{0.0}{19.6}{5.75}{8.65}{eBPF Verifier}{\texttt{bpf()} syscall gate}{hrAmber}{hrAmberFill}
+  \hrStratumBand{0.0}{19.6}{2.65}{5.45}{Linux Kernel}{Ring 0 (JIT + Hooks)}{hrBlue}{hrBlueFill}
+  \hrStratumBand{0.0}{19.6}{0.00}{2.35}{NIC Hardware}{DMA / 100\,Gbps wire}{hrGreen}{hrGreenFill}
+
+  % Privilege boundary labels along horizontal gaps (centered clear of vertical shafts!)
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries, text=hrAmber, fill=white, inner xsep=4pt] at (5.6, 8.80) {--- syscall boundary: \texttt{bpf(BPF\_PROG\_LOAD)} ---};
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries, text=hrBlue, fill=white, inner xsep=4pt] at (6.8, 5.60) {--- verified safe $\to$ Ring 0 native JIT ---};
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries, text=hrGreen, fill=white, inner xsep=4pt] at (10.2, 2.50) {--- PCIe DMA descriptor ring ---};
+
+  % ============================================================================
+  % 2. VERTICAL ORTHOGONAL PILLAR (RIGHT): SHARED BPF MAPS (SPANS RING 3 <-> RING 0!)
+  % ============================================================================
+  \draw[hrTeal, fill=hrTealPale!80, line width=0.8pt, rounded corners=2.5pt] (15.45, 2.95) rectangle (19.35, 11.10);
+  \node[font=\footnotesize\bfseries, text=hrTeal, anchor=north] at (17.40, 10.98) {Shared BPF Maps};
+  \node[hrSub, text=hrTeal, anchor=north] at (17.40, 10.58) {(zero-copy kernel $\leftrightarrow$ user)};
+
+  % Map 1: Per-CPU HashMap
+  \hrMatrixGrid{16.05}{8.75}{6}{3}{0.26}{hrTeal}{hrTealMid!55}{1/1,2/3,3/2,5/1,6/3,4/2,2/1}
+  \node[hrSub, text=hrInk, anchor=north] at (16.83, 8.68) {\texttt{PERCPU\_HASH}};
+
+  % Map 2: RingBuf (lock-free streaming events to userspace!)
+  \hrQueuePipe{16.15}{6.65}{2.25}{0.48}{hrTeal}{hrTealFill}
+  \node[hrSub, text=hrInk, anchor=north] at (17.28, 6.58) {\texttt{BPF\_RINGBUF}};
+
+  % Map 3: LPM Trie / XSKMAP (AF_XDP socket redirect!)
+  \hrMerkleTree{17.35}{4.20}{0.68}{3}{hrTeal}{hrTealFill}
+  \node[hrSub, text=hrInk, anchor=north] at (17.35, 4.08) {\texttt{LPM\_TRIE} / \texttt{XSKMAP}};
+
+  % Bi-directional userspace map read arrow
+  \draw[hrDashTeal, line width=0.8pt] (15.42, 10.10) -- (13.85, 10.10) node[left, hrLbl, text=hrTeal] {metrics / \texttt{AF\_XDP}};
+
+  % ============================================================================
+  % 3. STRATUM 1 CONTENT: USER SPACE (CLANG/LLVM -> ELF BYTECODE)
+  % ============================================================================
+  \hrDocIcon{3.05}{10.15}{1.15}{hrSlate}{white}{0}
+  \node[hrSub, anchor=north] at (3.05, 9.68) {\texttt{prog.bpf.c}};
+
+  \hrTrapezoid{4.15}{10.15}{1.75}{1.15}{0.68}{hrSlate}{hrSlateFill}{clang\\[-1pt]\scriptsize LLVM}
+  \draw[hrFlow] (3.40, 10.15) -- (4.12, 10.15);
+
+  % eBPF Virtual ISA 64-bit Bytecode Strip
+  \node[hrSub, anchor=south] at (8.38, 10.42) {eBPF ELF bytecode (64-bit ISA)};
+  \node[hrCell, fill=white, minimum width=0.82cm, font=\scriptsize] (bc1) at (7.05, 10.15) {\texttt{ldx}};
+  \node[hrCell, fill=hrAmberPale, draw=hrAmber, minimum width=0.88cm, font=\scriptsize, right=0pt of bc1] (bc2) {\texttt{jgt}};
+  \node[hrCell, fill=hrBluePale, draw=hrBlue, minimum width=0.92cm, font=\scriptsize, right=0pt of bc2] (bc3) {\texttt{call}};
+  \node[hrCell, fill=hrGreenPale, draw=hrGreen, minimum width=0.88cm, font=\scriptsize, right=0pt of bc3] (bc4) {\texttt{exit}};
+  \draw[hrFlow] (5.94, 10.15) -- (bc1.west);
+
+  % Vertical Control Shaft descending into Verifier!
+  \draw[hrFlowAmber, line width=0.95pt] (8.35, 9.90) -- (8.35, 8.45);
+
+  % ============================================================================
+  % 4. STRATUM 2 CONTENT: IN-KERNEL STATIC VERIFIER (CFG + BOUNDS + CHECKLIST)
+  % ============================================================================
+  % Module 2A: CFG DAG Cycle Check
+  \hrCfgDag{3.65}{6.72}{1.18}{hrAmber}{hrAmberFill}
+  \node[hrLbl, text=hrAmber, anchor=south] at (3.65, 8.05) {CFG DAG check};
+  \node[hrRejLbl, anchor=north] at (3.65, 6.45) {\hrCross\ unbounded loop};
+
+  % Module 2B: Register Taint & Bounds Interval Ruler [umin, umax]
+  \hrNumberLine{6.25}{7.15}{3.65}{$r_1.\text{min}$}{$\text{ptr}{+}14$}{$\text{data\_end}$}{0.56}{hrAmber}
+  \node[hrLbl, text=hrAmber, anchor=south] at (8.08, 7.52) {abstract state bounds};
+  \draw[hrReject] (8.08, 6.52) -- (8.08, 6.08) node[right, hrRejLbl] {\hrCross\ \texttt{-EACCES} OOB / null};
+  \draw[hrDashAmber] (4.55, 7.20) -- (6.15, 7.20);
+
+  % Module 2C: Verifier Proof Certificate Card
+  \hrContractCard{11.15}{6.02}{3.35}{2.38}{hrInk}{white}{Verifier Proof}{%
+    \hrCheck\ terminates ($\le 1\text{M}$ insn)\\
+    \hrCheck\ no kernel ptr leak\\
+    \hrCheck\ pkt bounds proven\\
+    \hrCheck\ valid map helper}
+  \draw[hrFlowAmber] (10.00, 7.15) -- (11.12, 7.15);
+
+  % Verified descent shaft into Kernel JIT!
+  \draw[hrFlowBlue, line width=0.95pt] (12.82, 6.00) -- (12.82, 4.74);
+
+  % ============================================================================
+  % 5. STRATUM 3 CONTENT: LINUX KERNEL (JIT + XDP / TC / SOCKET HOOKS)
+  % ============================================================================
+  % JIT Native Machine Code Strip (label placed cleanly BELOW to avoid vertical shaft!)
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, text=hrBlue, font=\scriptsize\bfseries, minimum width=0.92cm] (j1) at (11.88, 4.48) {\texttt{mov}};
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, text=hrBlue, font=\scriptsize\bfseries, minimum width=0.92cm, right=0pt of j1] (j2) {\texttt{cmp}};
+  \node[hrCell, draw=hrBlue, fill=hrBlueFill, text=hrBlue, font=\scriptsize\bfseries, minimum width=0.92cm, right=0pt of j2] (j3) {\texttt{jmp}};
+  \node[hrSub, text=hrBlue, anchor=north] at (12.82, 4.20) {JIT native \texttt{x86\_64 / arm64}};
+
+  % Attach arrow to XDP Hook + BPF Map read/write
+  \draw[hrFlowTeal] (j3.east) -- (15.42, 4.48) node[midway, above, hrSub, text=hrTeal] {lookup};
+
+  % Kernel Hook Progression (XDP -> TC -> TCP/IP Stack)
+  \node[hrCell, draw=hrGreen, fill=hrGreenFill, text=hrGreen, font=\footnotesize\bfseries, minimum width=2.25cm, minimum height=0.68cm, align=center]
+    (hXdp) at (4.15, 3.95) {XDP Hook\\[-1pt]\scriptsize pre-\texttt{sk\_buff}!};
+  \node[hrCell, draw=hrBlue, fill=hrBluePale, text=hrBlue, minimum width=1.65cm, minimum height=0.62cm, align=center]
+    (hTc) at (7.35, 3.95) {TC Hook\\[-1pt]\scriptsize\texttt{sk\_buff}};
+  \node[hrCell, draw=hrSlate, fill=white, minimum width=1.85cm, minimum height=0.62cm, align=center]
+    (hNet) at (10.15, 3.95) {TCP/IP Stack\\[-1pt]\scriptsize sockets};
+
+  \draw[hrDashBlue] (j1.west) -- (11.12, 4.48) |- (hXdp.north east);
+  \draw[hrFlow] (hXdp.east) -- (hTc.west) node[midway, above, hrSub] {\tiny\texttt{PASS}};
+  \draw[hrFlow] (hTc.east) -- (hNet.west);
+
+  % Zero-Copy Fast-Path Action Spurs out of XDP!
+  \draw[hrReject, line width=0.9pt] (hXdp.south east) -- (6.35, 3.12) node[right, hrRejLbl] {\hrCross\ \texttt{XDP\_DROP} (DDoS line-rate)};
+  \draw[hrFlowTeal, line width=0.9pt] (hXdp.north) -- (4.15, 5.15) -- (15.42, 5.15);
+  \node[hrSub, text=hrTeal, fill=hrBlueFill!35, inner xsep=3pt] at (9.45, 5.15) {\texttt{XDP\_REDIRECT} $\to$ \texttt{AF\_XDP} zero-copy};
+
+  % ============================================================================
+  % 6. STRATUM 4 CONTENT: NIC HARDWARE RX/TX DMA RING BUFFER
+  % ============================================================================
+  \hrCyclicRing{4.15}{1.18}{0.58}{10}{hrGreen}{hrGreenFill}
+  \node[font=\scriptsize\bfseries, text=hrGreen] at (4.15, 1.18) {RX};
+  \node[hrLbl, text=hrGreen, anchor=west] at (4.95, 1.48) {NIC DMA RX Ring};
+  \node[hrSub, anchor=west] at (4.95, 1.05) {zero-copy page pool};
+
+  % Incoming 100Gbps wire packet strip
+  \node[hrCell, draw=hrGreen, fill=hrGreenPale, font=\scriptsize, minimum width=0.72cm] (pE) at (9.65, 1.18) {\texttt{Eth}};
+  \node[hrCell, draw=hrGreen, fill=hrGreenPale, font=\scriptsize, minimum width=0.72cm, right=0pt of pE] (pI) {\texttt{IPv6}};
+  \node[hrCell, draw=hrGreen, fill=hrGreenFill, text=hrGreen, font=\scriptsize\bfseries, minimum width=1.12cm, right=0pt of pI] (pP) {payload};
+  \draw[hrFlowGreen, line width=0.95pt] (pE.west) -- (7.55, 1.18);
+  \node[hrSub, text=hrGreen, anchor=south] at (10.58, 1.45) {100\,Gbps line rate};
+
+  % Vertical Zero-Copy Fast-Path Shaft UP from NIC RX Ring -> XDP Hook!
+  \draw[hrFlowGreen, line width=1.1pt] (4.15, 1.82) -- (hXdp.south) node[pos=0.35, right, hrSub, text=hrGreen, fill=white, inner sep=1.5pt] {DMA zero-copy};
+
+  % XDP_TX hairpin bounce cleanly routed right of DMA zero-copy!
+  \hrGateSieveH{13.35}{0.95}{2.20}{0.42}{6}{hrGreen}{hrGreenFill}
+  \node[hrSub, text=hrGreen, anchor=north] at (14.45, 0.88) {NIC TX ring (\texttt{XDP\_TX})};
+  \draw[hrDashGreen, line width=0.8pt] (hXdp.south) ++(0.65,0) -- ++(0,-0.62) -| (14.45, 1.44);
+
+\end{tikzpicture}
+\end{document}

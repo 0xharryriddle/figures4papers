@@ -1,0 +1,182 @@
+% ==============================================================================
+% hr_crypto_math.tex — Cryptographic & Mathematical Micro-Visualizations
+% Requires: hr_tokens.tex
+% ==============================================================================
+
+% Merkle / Patricia Tree with Highlighted Inclusion Path (depth 3, 4 leaves):
+% \hrMerkleTree{x}{y}{scale}{activeLeaf (1..4)}{hiColor}{hiFill}
+\newcommand{\hrMerkleTree}[6]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    % Coordinates: root (0,1.0), L1 (-0.55,0.5) & (0.55,0.5), L2 (-0.85,0), (-0.25,0), (0.25,0), (0.85,0)
+    % Default gray edges
+    \draw[hrGray, line width=0.5pt]
+      (0,1.0) -- (-0.55,0.5) (0,1.0) -- (0.55,0.5)
+      (-0.55,0.5) -- (-0.85,0) (-0.55,0.5) -- (-0.25,0)
+      (0.55,0.5) -- (0.25,0) (0.55,0.5) -- (0.85,0);
+    % Highlight active branch
+    \ifnum#4=1
+      \draw[#5, line width=0.95pt] (0,1.0) -- (-0.55,0.5) -- (-0.85,0);
+    \fi
+    \ifnum#4=2
+      \draw[#5, line width=0.95pt] (0,1.0) -- (-0.55,0.5) -- (-0.25,0);
+    \fi
+    \ifnum#4=3
+      \draw[#5, line width=0.95pt] (0,1.0) -- (0.55,0.5) -- (0.25,0);
+    \fi
+    \ifnum#4=4
+      \draw[#5, line width=0.95pt] (0,1.0) -- (0.55,0.5) -- (0.85,0);
+    \fi
+    % Nodes
+    \draw[#5, fill=#6, line width=0.65pt] (0,1.0) circle (0.11);
+    \draw[hrGray, fill=white, line width=0.55pt] (-0.55,0.5) circle (0.10) (0.55,0.5) circle (0.10);
+    \ifnum#4<3
+      \draw[#5, fill=#6, line width=0.65pt] (-0.55,0.5) circle (0.10);
+    \else
+      \draw[#5, fill=#6, line width=0.65pt] (0.55,0.5) circle (0.10);
+    \fi
+    \foreach \idx/\lx in {1/-0.85, 2/-0.25, 3/0.25, 4/0.85}{
+      \ifnum\idx=#4
+        \draw[#5, fill=#5, line width=0.65pt] (\lx,0) circle (0.095);
+      \else
+        \draw[hrGray, fill=white, line width=0.55pt] (\lx,0) circle (0.09);
+      \fi
+    }
+  \end{scope}
+}
+
+% FRI / Multi-Round Geometrically Halving Bars:
+% \hrHalvingBars{x}{y}{maxW}{barH}{gap}{stroke}{fill}
+\newcommand{\hrHalvingBars}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \foreach \i/\frac in {0/1.0, 1/0.55, 2/0.30, 3/0.16}{
+      \pgfmathsetmacro{\yy}{-\i*(#4+#5)}
+      \pgfmathsetmacro{\ww}{\frac*#3}
+      \draw[#6, fill=#7, line width=0.5pt] (0,\yy) rectangle (\ww, \yy-#4);
+    }
+  \end{scope}
+}
+
+% Real Number Line with Ticks and Active Point/Range:
+% \hrNumberLine{x}{y}{len}{lblL}{lblM}{lblR}{dotFrac}{dotColor}
+\newcommand{\hrNumberLine}[8]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[hrSlate, line width=0.65pt] (0,0) -- (#3,0);
+    \draw[hrSlate, line width=0.65pt] (0,-0.09) -- (0,0.09) (#3/2,-0.09) -- (#3/2,0.09) (#3,-0.09) -- (#3,0.09);
+    \node[hrSub, text=hrInk, anchor=north] at (0,-0.10) {#4};
+    \node[hrSub, text=hrInk, anchor=north] at (#3/2,-0.10) {#5};
+    \node[hrSub, text=hrInk, anchor=north] at (#3,-0.10) {#6};
+    \fill[#8] (#7*#3, 0) circle (0.075);
+  \end{scope}
+}
+
+% Cooley-Tukey 4-Wire NTT/FFT Butterfly Crisscross:
+% \hrNttButterfly{x}{y}{w}{h}{color}
+\newcommand{\hrNttButterfly}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\dy}{#4/3}
+    \pgfmathsetmacro{\xm}{#3/2}
+    % Stage 1: pairs (0,1) and (2,3)
+    \foreach \k in {0,1,2,3}{
+      \draw[#5, line width=0.5pt] (0,\k*\dy) -- (#3,\k*\dy);
+    }
+    \draw[#5, line width=0.55pt] (0,0) -- (\xm,\dy) (0,\dy) -- (\xm,0);
+    \draw[#5, line width=0.55pt] (0,2*\dy) -- (\xm,3*\dy) (0,3*\dy) -- (\xm,2*\dy);
+    % Stage 2: stride-2 crisscross
+    \draw[#5, line width=0.55pt] (\xm,0) -- (#3,2*\dy) (\xm,2*\dy) -- (#3,0);
+    \draw[#5, line width=0.55pt] (\xm,\dy) -- (#3,3*\dy) (\xm,3*\dy) -- (#3,\dy);
+    % Tiny dots at endpoints
+    \foreach \k in {0,1,2,3}{
+      \fill[#5] (0,\k*\dy) circle (0.028) (\xm,\k*\dy) circle (0.025) (#3,\k*\dy) circle (0.028);
+    }
+  \end{scope}
+}
+
+% Cyclotomic Ring / Rotary Phase Circle of Nodes:
+% \hrCyclicRing{x}{y}{radius}{nnodes}{stroke}{fill}
+\newcommand{\hrCyclicRing}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[#5, line width=0.55pt] (0,0) circle (#3);
+    \pgfmathsetmacro{\step}{360/#4}
+    \foreach \k in {1,...,#4}{
+      \pgfmathsetmacro{\ang}{\k*\step}
+      \filldraw[draw=#5, fill=#6, line width=0.55pt] (\ang:#3) circle (0.055);
+    }
+  \end{scope}
+}
+
+% Structured 2D Matrix Grid (Sparse Lattice A, Keccak 5x5, etc.):
+% \hrMatrixGrid{x}{y}{cols}{rows}{cellSz}{stroke}{fillColor}{shadedCoords}
+% shadedCoords format: {1/1, 2/3, 4/2} (1-indexed col/row)
+\newcommand{\hrMatrixGrid}[8]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\W}{#3*#5}
+    \pgfmathsetmacro{\H}{#4*#5}
+    \fill[white] (0,0) rectangle (\W,\H);
+    \foreach \c/\r in {#8}{
+      \pgfmathsetmacro{\cx}{(\c-1)*#5}
+      \pgfmathsetmacro{\ry}{(\r-1)*#5}
+      \fill[#7] (\cx,\ry) rectangle (\cx+#5, \ry+#5);
+    }
+    \foreach \c in {0,...,#3}{
+      \draw[#6!70, line width=0.35pt] (\c*#5,0) -- (\c*#5,\H);
+    }
+    \foreach \r in {0,...,#4}{
+      \draw[#6!70, line width=0.35pt] (0,\r*#5) -- (\W,\r*#5);
+    }
+    \draw[#6, line width=0.65pt] (0,0) rectangle (\W,\H);
+  \end{scope}
+}
+
+% Module-SIS / Module-LWE Dotted Norm Ball with Short Vectors:
+% \hrNormBall{x}{y}{radius}{stroke}{dotColor}
+\newcommand{\hrNormBall}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[#4, densely dashed, line width=0.6pt, fill=#4!6!white] (0,0) circle (#3);
+    \foreach \px/\py in {0/0, 0.35/0.22, -0.32/0.30, -0.18/-0.38, 0.42/-0.26, -0.48/-0.05, 0.12/0.52, -0.05/-0.12, 0.25/-0.48}{
+      \fill[#5] (\px*#3, \py*#3) circle (0.036);
+    }
+  \end{scope}
+}
+
+% Hash Sponge / SHAKE256 / Transcript Layered Permutation Stack:
+% \hrSpongeStack{x}{y}{w}{h}{color}
+\newcommand{\hrSpongeStack}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\rowH}{#4/5}
+    \fill[white] (0,0) rectangle (#3,#4);
+    \fill[#5] (0,4*\rowH) rectangle (0.68*#3, 5*\rowH);
+    \fill[#5!65] (0.22*#3,3*\rowH) rectangle (#3, 4*\rowH);
+    \fill[#5] (0,2*\rowH) rectangle (0.55*#3, 3*\rowH);
+    \fill[#5!75] (0.35*#3,1*\rowH) rectangle (#3, 2*\rowH);
+    \fill[#5] (0,0) rectangle (0.78*#3, 1*\rowH);
+    \foreach \k in {1,...,4}{
+      \draw[hrInk, line width=0.35pt] (0,\k*\rowH) -- (#3,\k*\rowH);
+    }
+    \draw[hrInk, line width=0.65pt] (0,0) rectangle (#3,#4);
+  \end{scope}
+}
+
+% Miniature 2D Inset Curve Plot:
+% \hrMiniCurveCubic{x}{y}{w}{h}{color}   (e.g., sumcheck univariate polynomial)
+\newcommand{\hrMiniCurveCubic}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[hrInk, line width=0.6pt] (0,#4) -- (0,0) -- (#3,0);
+    \draw[#5, line width=0.95pt]
+      (0.08*#3, 0.22*#4) .. controls (0.32*#3, 0.85*#4) and (0.58*#3, 0.12*#4) .. (0.92*#3, 0.86*#4);
+    \fill[#5] (0.26*#3, 0.54*#4) circle (0.035) (0.72*#3, 0.45*#4) circle (0.035);
+  \end{scope}
+}
+
+% Miniature Elliptic Curve Plot (e.g., X25519 / Curve25519):
+% \hrMiniEllipticCurve{x}{y}{w}{h}{color}
+\newcommand{\hrMiniEllipticCurve}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[hrGray, line width=0.5pt] (0,0.5*#4) -- (#3,0.5*#4);
+    \draw[hrGray, line width=0.5pt] (0.18*#3,0) -- (0.18*#3,#4);
+    \draw[#5, line width=0.9pt]
+      (0.92*#3, 0.92*#4) .. controls (0.62*#3, 0.56*#4) and (0.48*#3, 0.84*#4) .. (0.28*#3, 0.50*#4)
+      .. controls (0.48*#3, 0.16*#4) and (0.62*#3, 0.44*#4) .. (0.92*#3, 0.08*#4);
+    \fill[#5] (0.52*#3, 0.72*#4) circle (0.042) (0.78*#3, 0.24*#4) circle (0.042);
+    \draw[#5, densely dashed, line width=0.5pt] (0.52*#3, 0.72*#4) -- (0.78*#3, 0.24*#4);
+  \end{scope}
+}

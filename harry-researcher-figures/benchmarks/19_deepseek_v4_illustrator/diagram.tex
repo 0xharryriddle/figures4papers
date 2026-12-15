@@ -1,0 +1,410 @@
+% ==============================================================================
+% Benchmark 19: DeepSeek-V4 — Million-Token Hybrid Attention & mHC Architecture
+% Reference: DeepSeek-AI (2026), "DeepSeek-V4: Towards Highly Efficient
+%            Million-Token Context Intelligence" (arXiv:2606.19348)
+% STYLE 2: ml-illustrator-sans (Pure White, Visual-First Mechanics, 100% Connected)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\usepackage[scaled=0.90]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\input{hr_styles.tex}
+
+% Local visual micro-primitive: Mini MLP Expert Hourglass (input->hidden->output graph!)
+% \dsMlpGlyph{x}{y}{scale}{fillColor}{activeFlag}
+\newcommand{\dsMlpGlyph}[5]{%
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \ifnum#5=1
+      \foreach \ya in {-0.26,0,0.26}{
+        \foreach \yb in {-0.38,-0.13,0.13,0.38}{
+          \draw[ilBlack!65, line width=0.35pt] (-0.42,\ya) -- (0,\yb) -- (0.42,\ya);
+        }
+      }
+      \foreach \ya in {-0.26,0,0.26}{
+        \draw[ilBlack, fill=#4, line width=0.55pt] (-0.42,\ya) circle (0.075);
+        \draw[ilBlack, fill=#4, line width=0.55pt] (0.42,\ya) circle (0.075);
+      }
+      \foreach \yb in {-0.38,-0.13,0.13,0.38}{
+        \draw[ilBlack, fill=#4, line width=0.55pt] (0,\yb) circle (0.075);
+      }
+    \else
+      \foreach \ya in {-0.26,0,0.26}{
+        \foreach \yb in {-0.38,-0.13,0.13,0.38}{
+          \draw[ilBlack!22, densely dashed, line width=0.28pt] (-0.42,\ya) -- (0,\yb) -- (0.42,\ya);
+        }
+      }
+      \foreach \ya in {-0.26,0,0.26}{
+        \draw[ilBlack!40, fill=white, line width=0.45pt] (-0.42,\ya) circle (0.07);
+        \draw[ilBlack!40, fill=white, line width=0.45pt] (0.42,\ya) circle (0.07);
+      }
+      \foreach \yb in {-0.38,-0.13,0.13,0.38}{
+        \draw[ilBlack!40, fill=white, line width=0.45pt] (0,\yb) circle (0.07);
+      }
+    \fi
+  \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ============================================================================
+  % 1. FAR LEFT: 1M-TOKEN CONTEXT STREAM -> PHYSICAL 4-LANE mHC FAN-OUT
+  % ============================================================================
+  \node[font=\footnotesize\bfseries\sffamily, text=ilOliveTxt, anchor=south west] at (0.15, 7.60)
+    {1M-Token Stream};
+  \draw[ilBlack, fill=ilOlive, line width=0.8pt] (0.15, 7.05) rectangle (2.68, 7.52);
+  \foreach \xx in {0.78, 1.41, 2.04}{
+    \draw[ilBlack, line width=0.5pt] (\xx, 7.05) -- (\xx, 7.52);
+  }
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\ttfamily, text=ilBlack] at (0.46, 7.28) {t\textsubscript{1..4}};
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\ttfamily, text=ilBlack] at (1.10, 7.28) {t\textsubscript{5..8}};
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\ttfamily, text=ilBlack] at (1.72, 7.28) {...};
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\ttfamily, text=ilBlack] at (2.36, 7.28) {t\textsubscript{1M}};
+
+  % Physical 1 -> 4 Curved Ribbon Fan-Out into the 4 mHC Lanes (ZERO box needed!)
+  \foreach \k/\col in {0/ilOliveTxt, 1/ilSkyTxt, 2/ilButterTxt, 3/ilLilacTxt}{
+    \pgfmathsetmacro{\yl}{6.78 + \k*0.24}
+    \draw[\col, line width=1.1pt] (2.68, 7.28) .. controls (3.25, 7.28) and (3.28, \yl) .. (4.05, \yl);
+  }
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries\sffamily, text=ilSkyTxt, align=center] at (3.08, 6.26)
+    {mHC expand\\($hc{=}4$)};
+
+  % ============================================================================
+  % 2. TOP CALLOUT ABOVE TRUNK: BIRKHOFF POLYTOPE ZOOM ATTACHED DIRECTLY TO H^res!
+  % ============================================================================
+  % Connected by dashed zoom cone straight from H^res matrix inside trunk (ZERO orphan!)
+  \fill[ilButter, fill opacity=0.35] (6.45, 7.66) -- (5.55, 8.62) -- (9.35, 8.62) -- (7.41, 7.66) -- cycle;
+  \draw[ilButterTxt!75, densely dashed, line width=0.6pt] (6.45, 7.66) -- (5.55, 8.62) (7.41, 7.66) -- (9.35, 8.62);
+
+  % Convex Birkhoff Polytope Hexagon + Sinkhorn Projection sitting cleanly in top zoom!
+  \begin{scope}[shift={(6.42, 9.18)}]
+    \draw[ilBlack, fill=ilButter, line width=0.8pt, line join=round]
+      (0:0.48) -- (60:0.48) -- (120:0.48) -- (180:0.48) -- (240:0.48) -- (300:0.48) -- cycle;
+    \foreach \ang in {0,60,120,180,240,300}{
+      \fill[ilBlack] (\ang:0.48) circle (0.04);
+    }
+    \fill[ilRoseTxt] (-0.82, 0.36) circle (0.05);
+    \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilRoseTxt, densely dashed, line width=0.8pt]
+      (-0.76, 0.33) -- (-0.10, 0.08);
+    \fill[ilSkyTxt] (-0.04, 0.05) circle (0.06);
+    \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilBlack] at (0.05, -0.18) {$\mathcal{B}_4$};
+  \end{scope}
+  \node[font=\scriptsize\bfseries\sffamily, text=ilButterTxt, anchor=west] at (7.05, 9.36)
+    {Birkhoff Polytope $\mathcal{B}_4$};
+  \node[font=\fontsize{6.2}{7}\selectfont\sffamily, text=ilGray, anchor=west] at (7.05, 9.00)
+    {Sinkhorn (20 iters): $\sum_i H^{\mathrm{res}}_{ij} = \sum_j H^{\mathrm{res}}_{ij} = 1$};
+
+  % ============================================================================
+  % 3. CENTER: SINGLE DASHED DEEPSEEK-V4 TRUNK (x61 LAYERS — ZERO BOX-IN-BOX!)
+  % ============================================================================
+  \draw[ilBlack, densely dashed, line width=0.8pt, rounded corners=8pt] (3.92, 1.02) rectangle (16.25, 8.28);
+  \node[font=\footnotesize\bfseries\sffamily, text=ilSkyTxt, anchor=north] at (10.08, 0.90)
+    {DeepSeek-V4 Hybrid Layer Trunk ($\times 61$ layers in V4-Pro: alternating CSA / HCA + DeepSeekMoE)};
+
+  % --- CONTINUOUS 4-LANE mHC HIGHWAY WITH REAL H^pre, H^res, H^post & 4 ADDERS! ---
+  % Segment 1: Trunk entry (3.92) -> Attention H^res (6.45) -> Attn Adders (9.75) -> MoE H^res (12.55) -> MoE Adders (15.75) -> Exit (16.45)
+  \foreach \k/\col in {0/ilOliveTxt, 1/ilSkyTxt, 2/ilButterTxt, 3/ilLilacTxt}{
+    \pgfmathsetmacro{\yl}{6.78 + \k*0.24}
+    \draw[\col, line width=1.05pt] (4.05, \yl) -- (6.45, \yl);
+    \draw[\col, line width=1.05pt] (7.41, \yl) -- (9.63, \yl);
+    \draw[\col, line width=1.05pt] (9.87, \yl) -- (12.55, \yl);
+    \draw[\col, line width=1.05pt] (13.51, \yl) -- (15.63, \yl);
+    \draw[\col, line width=1.05pt] (15.87, \yl) -- (16.52, \yl);
+  }
+
+  % (1) ATTENTION H^res 4x4 DOUBLY-STOCHASTIC MIXING MATRIX RIGHT ON THE 4 LANES!
+  \foreach \r/\vals in {0/{65,15,12,8}, 1/{14,60,14,12}, 2/{12,15,58,15}, 3/{9,10,16,65}}{
+    \foreach \v [count=\c from 0] in \vals{
+      \fill[ilButterTxt!\v!white] (6.45+\c*0.24, 6.66+\r*0.24) rectangle (6.69+\c*0.24, 6.90+\r*0.24);
+      \draw[ilBlack, line width=0.35pt] (6.45+\c*0.24, 6.66+\r*0.24) rectangle (6.69+\c*0.24, 6.90+\r*0.24);
+    }
+  }
+  \draw[ilBlack, line width=0.8pt] (6.45, 6.66) rectangle (7.41, 7.62);
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries\sffamily, text=ilButterTxt, anchor=north] at (6.93, 6.60) {$H^{\mathrm{res}}$};
+
+  % (2) ATTENTION H^pre (4 -> 1 tap-off funnel into Attention sublayer!)
+  \foreach \k/\col in {0/ilOliveTxt, 1/ilSkyTxt, 2/ilButterTxt, 3/ilLilacTxt}{
+    \pgfmathsetmacro{\yl}{6.78 + \k*0.24}
+    \pgfmathsetmacro{\xt}{4.32 + \k*0.16}
+    \fill[\col] (\xt, \yl) circle (0.045);
+    \draw[\col, line width=0.7pt] (\xt, \yl) .. controls (\xt, 6.32) and (4.56, 6.34) .. (4.56, 6.08);
+  }
+  \draw[ilBlack, fill=ilSky, line width=0.75pt] (4.56, 5.76) circle (0.31);
+  \node[font=\fontsize{5.4}{6}\selectfont\bfseries\sffamily, text=ilBlack] at (4.56, 5.76) {$H^{\mathrm{pre}}$};
+
+  % (3) ATTENTION H^post (1 -> 4 broadcast into 4 real circular (+) adders on the lanes!)
+  \draw[ilBlack, fill=ilSky, line width=0.75pt] (9.18, 5.76) circle (0.31);
+  \node[font=\fontsize{4.9}{5.4}\selectfont\bfseries\sffamily, text=ilBlack] at (9.18, 5.76) {$H^{\mathrm{post}}$};
+  \foreach \k/\col in {0/ilOliveTxt, 1/ilSkyTxt, 2/ilButterTxt, 3/ilLilacTxt}{
+    \pgfmathsetmacro{\yl}{6.78 + \k*0.24}
+    \draw[ilBlack, fill=ilButter, line width=0.55pt] (9.75, \yl) circle (0.105);
+    \node[font=\fontsize{5.0}{5.5}\selectfont\bfseries, text=ilBlack] at (9.75, \yl) {$+$};
+    \draw[-{Stealth[length=2.4pt,width=1.8pt]}, \col, line width=0.65pt]
+      (9.18, 6.07) .. controls (9.20, \yl) .. (9.64, \yl);
+  }
+
+  % (4) MoE H^res 4x4 DOUBLY-STOCHASTIC MATRIX RIGHT ON THE 4 LANES!
+  \foreach \r/\vals in {0/{62,16,12,10}, 1/{16,58,16,10}, 2/{12,16,60,12}, 3/{10,10,12,68}}{
+    \foreach \v [count=\c from 0] in \vals{
+      \fill[ilButterTxt!\v!white] (12.55+\c*0.24, 6.66+\r*0.24) rectangle (12.79+\c*0.24, 6.90+\r*0.24);
+      \draw[ilBlack, line width=0.35pt] (12.55+\c*0.24, 6.66+\r*0.24) rectangle (12.79+\c*0.24, 6.90+\r*0.24);
+    }
+  }
+  \draw[ilBlack, line width=0.8pt] (12.55, 6.66) rectangle (13.51, 7.62);
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries\sffamily, text=ilButterTxt, anchor=north] at (13.03, 6.60) {$H^{\mathrm{res}}$};
+
+  % (5) MoE H^pre (4 -> 1 tap-off funnel into DeepSeekMoE!)
+  \foreach \k/\col in {0/ilOliveTxt, 1/ilSkyTxt, 2/ilButterTxt, 3/ilLilacTxt}{
+    \pgfmathsetmacro{\yl}{6.78 + \k*0.24}
+    \pgfmathsetmacro{\xt}{10.42 + \k*0.16}
+    \fill[\col] (\xt, \yl) circle (0.045);
+    \draw[\col, line width=0.7pt] (\xt, \yl) .. controls (\xt, 6.32) and (10.66, 6.34) .. (10.66, 6.08);
+  }
+  \draw[ilBlack, fill=ilLilac, line width=0.75pt] (10.66, 5.76) circle (0.31);
+  \node[font=\fontsize{5.4}{6}\selectfont\bfseries\sffamily, text=ilBlack] at (10.66, 5.76) {$H^{\mathrm{pre}}$};
+
+  % (6) MoE H^post (1 -> 4 broadcast into 4 real circular (+) adders -> Trunk Exit!)
+  \draw[ilBlack, fill=ilLilac, line width=0.75pt] (15.18, 5.76) circle (0.31);
+  \node[font=\fontsize{4.9}{5.4}\selectfont\bfseries\sffamily, text=ilBlack] at (15.18, 5.76) {$H^{\mathrm{post}}$};
+  \foreach \k/\col in {0/ilOliveTxt, 1/ilSkyTxt, 2/ilButterTxt, 3/ilLilacTxt}{
+    \pgfmathsetmacro{\yl}{6.78 + \k*0.24}
+    \draw[ilBlack, fill=ilButter, line width=0.55pt] (15.75, \yl) circle (0.105);
+    \node[font=\fontsize{5.0}{5.5}\selectfont\bfseries, text=ilBlack] at (15.75, \yl) {$+$};
+    \draw[-{Stealth[length=2.4pt,width=1.8pt]}, \col, line width=0.65pt]
+      (15.18, 6.07) .. controls (15.20, \yl) .. (15.64, \yl);
+  }
+
+  % Subtle vertical hairline separating Attention half & MoE half inside Trunk!
+  \draw[ilBlack!25, densely dotted, line width=0.65pt] (10.14, 1.32) -- (10.14, 6.45);
+
+  % ============================================================================
+  % 4. LEFT HALF OF TRUNK: INTERLEAVED ATTENTION MECHANISMS (CSA vs. HCA — ZERO BOXES!)
+  % ============================================================================
+  % Dashed alternating layer-mode wires from H^pre down to CSA (layer l) OR HCA (layer l')!
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilSkyTxt, line width=0.8pt, rounded corners=3pt]
+    (4.56, 5.44) -- (4.56, 5.02) -- (4.92, 5.02);
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilOliveTxt, densely dashed, line width=0.8pt, rounded corners=3pt]
+    (4.56, 5.02) -- (4.56, 2.38) -- (4.92, 2.38);
+
+  % --- (A) CSA LAYER (m = 4 Compressed Sparse Attention + Lightning Indexer + Sparse QK^T) ---
+  \node[font=\scriptsize\bfseries\sffamily, text=ilSkyTxt, anchor=south west] at (4.95, 5.72)
+    {Layer $l$: CSA ($m{=}4$, Sparse)};
+
+  % 4:1 Token-to-KV pooling funnels (4 tiny ticks -> 1 compressed tile, x3 groups + SWA)
+  \foreach \g in {0,1,2}{
+    \pgfmathsetmacro{\gx}{4.98 + \g*0.86}
+    \foreach \t in {0,1,2,3}{
+      \draw[ilBlack, fill=ilSky!45!white, line width=0.4pt] (\gx+\t*0.18, 5.04) rectangle (\gx+\t*0.18+0.16, 5.28);
+    }
+    \draw[ilGray, line width=0.45pt] (\gx+0.08, 5.04) -- (\gx+0.35, 4.76) (\gx+0.62, 5.04) -- (\gx+0.35, 4.76);
+    \ifnum\g=1
+      \draw[ilBlack, fill=white, line width=0.5pt] (\gx+0.12, 4.48) rectangle (\gx+0.58, 4.76);
+    \else
+      \draw[ilBlack, fill=ilSkyTxt!75!white, line width=0.75pt] (\gx+0.12, 4.48) rectangle (\gx+0.58, 4.76);
+    \fi
+  }
+  % Local SWA Trailing Token Bracket (label cleanly ABOVE tokens — zero crossing with sky arrow!)
+  \foreach \t in {0,1}{
+    \draw[ilBlack, fill=ilOlive, line width=0.5pt] (7.58+\t*0.20, 5.04) rectangle (7.76+\t*0.20, 5.28);
+  }
+  \draw[ilOliveTxt, line width=0.7pt] (7.58, 5.32) -- (7.58, 5.39) -- (7.96, 5.39) -- (7.96, 5.32);
+  \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\sffamily, text=ilOliveTxt, anchor=south] at (7.77, 5.40) {SWA};
+
+  % Lightning Indexer drawn as a REAL score-bar scorer triangle shooting top-k beams!
+  \begin{scope}[shift={(6.22, 3.94)}]
+    \draw[ilBlack, fill=ilButter, line width=0.7pt, line join=round] (-0.95,-0.20) -- (0.95,-0.20) -- (0.65,0.20) -- (-0.65,0.20) -- cycle;
+    \foreach \bi/\bh/\bf in {0/0.24/ilSkyTxt, 1/0.09/ilGray!45, 2/0.26/ilSkyTxt}{
+      \fill[\bf] (-0.52+\bi*0.44, -0.16) rectangle (-0.34+\bi*0.44, -0.16+\bh);
+    }
+    \node[font=\fontsize{5.6}{6.2}\selectfont\bfseries\sffamily, text=ilButterTxt, anchor=north] at (0, -0.22)
+      {Lightning Indexer (top-$k$)};
+  \end{scope}
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilRoseTxt, line width=0.75pt] (5.78, 4.14) -- (5.33, 4.46);
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilRoseTxt, line width=0.75pt] (6.68, 4.14) -- (7.05, 4.46);
+
+  % Resulting SPARSE QK^T Attention Matrix (only selected cols + SWA diagonal lit!)
+  \begin{scope}[shift={(8.24, 4.24)}]
+    \foreach \r in {0,1,2,3}{
+      \foreach \c in {0,1,2,3}{
+        \pgfmathtruncatemacro{\on}{(\c==0 || \c==2 || (\r==0 && \c==3)) ? 1 : 0}
+        \ifnum\on=1
+          \fill[ilSkyTxt!72!white] (\c*0.21, \r*0.21) rectangle (\c*0.21+0.21, \r*0.21+0.21);
+        \else
+          \fill[white] (\c*0.21, \r*0.21) rectangle (\c*0.21+0.21, \r*0.21+0.21);
+        \fi
+        \draw[ilBlack!40, line width=0.3pt] (\c*0.21, \r*0.21) rectangle (\c*0.21+0.21, \r*0.21+0.21);
+      }
+    }
+    \draw[ilBlack, line width=0.75pt] (0,0) rectangle (0.84, 0.84);
+    \node[font=\fontsize{5.6}{6.2}\selectfont\sffamily, text=ilSkyTxt, anchor=north] at (0.42, -0.05) {sparse $QK^\top$};
+  \end{scope}
+  % Clean connecting arrows from compressed KV + SWA into sparse QK^T (zero text overlap!)
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilSkyTxt, line width=0.75pt] (7.28, 4.62) -- (8.22, 4.62);
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilOliveTxt, line width=0.7pt] (7.98, 5.16) -| (8.16, 4.86) -- (8.22, 4.86);
+
+  % Subtle horizontal alternating-layer separator cleanly BELOW Lightning Indexer label!
+  \draw[ilBlack!25, densely dashed, line width=0.55pt] (4.95, 3.12) -- (9.65, 3.12);
+  \node[font=\fontsize{5.5}{6}\selectfont\itshape\sffamily, text=ilGray, fill=white, inner xsep=3pt]
+    at (7.28, 3.12) {alternating layers across depth};
+
+  % --- (B) HCA LAYER (m' = 128 Heavily Compressed Dense Global Attention — ZERO BOXES!) ---
+  \node[font=\scriptsize\bfseries\sffamily, text=ilOliveTxt, anchor=south west] at (4.95, 2.60)
+    {Layer $l'$: HCA ($m'{=}128$, Dense Global)};
+
+  \foreach \g in {0,1,2}{
+    \pgfmathsetmacro{\gx}{4.98 + \g*0.98}
+    \draw[ilBlack, fill=ilOlive!50!white, line width=0.5pt] (\gx, 2.28) rectangle (\gx+0.88, 2.52);
+    \foreach \tk in {0.18,0.36,0.54,0.72}{
+      \draw[ilBlack!35, line width=0.28pt] (\gx+\tk, 2.28) -- (\gx+\tk, 2.52);
+    }
+    \draw[ilGray, line width=0.45pt] (\gx+0.06, 2.28) -- (\gx+0.44, 1.98) (\gx+0.82, 2.28) -- (\gx+0.44, 1.98);
+    \draw[ilBlack, fill=ilOliveTxt!72!white, line width=0.75pt] (\gx+0.20, 1.68) rectangle (\gx+0.68, 1.96);
+    \draw[-{Stealth[length=2.8pt,width=2pt]}, ilOliveTxt, line width=0.7pt]
+      (\gx+0.44, 1.68) .. controls (\gx+0.55, 1.34) and (7.85, 1.36) .. (8.22, 1.84);
+  }
+  % Resulting DENSE Global QK^T Attention Matrix (entire lower triangle lit olive!)
+  \begin{scope}[shift={(8.24, 1.52)}]
+    \foreach \r in {0,1,2,3}{
+      \foreach \c in {0,1,2,3}{
+        \pgfmathtruncatemacro{\tri}{(\c <= 3-\r) ? 1 : 0}
+        \ifnum\tri=1
+          \fill[ilOliveTxt!68!white] (\c*0.21, \r*0.21) rectangle (\c*0.21+0.21, \r*0.21+0.21);
+        \else
+          \fill[white] (\c*0.21, \r*0.21) rectangle (\c*0.21+0.21, \r*0.21+0.21);
+        \fi
+        \draw[ilBlack!40, line width=0.3pt] (\c*0.21, \r*0.21) rectangle (\c*0.21+0.21, \r*0.21+0.21);
+      }
+    }
+    \draw[ilBlack, line width=0.75pt] (0,0) rectangle (0.84, 0.84);
+    \node[font=\fontsize{5.6}{6.2}\selectfont\sffamily, text=ilOliveTxt, anchor=north] at (0.42, -0.05) {dense global};
+  \end{scope}
+
+  % Clean alternating return wires from CSA (solid) / HCA (dashed) UP into H^post!
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilSkyTxt, line width=0.8pt, rounded corners=3pt]
+    (9.08, 4.66) -- (9.18, 4.66) -- (9.18, 5.44);
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilOliveTxt, densely dashed, line width=0.8pt, rounded corners=3pt]
+    (9.08, 1.94) -- (9.42, 1.94) -- (9.42, 5.14) -- (9.18, 5.44);
+
+  % ============================================================================
+  % 5. RIGHT HALF OF TRUNK: DEEPSEEK-MoE VISUAL NEURAL ANATOMY (ZERO BOXES!)
+  % ============================================================================
+  \node[font=\scriptsize\bfseries\sffamily, text=ilLilacTxt, anchor=south west] at (11.15, 5.95)
+    {DeepSeekMoE (FP4 QAT)};
+
+  % Tap from MoE H^pre splits cleanly into: (a) Shared Experts MLP & (b) Anticipatory Router!
+  \fill[ilBlack] (10.66, 5.05) circle (0.045);
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilOliveTxt, line width=0.8pt] (10.66, 5.50) -- (10.66, 5.05) -- (11.55, 5.05);
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilLilacTxt, line width=0.8pt, rounded corners=3pt]
+    (10.66, 5.05) -- (10.66, 3.25) -- (11.02, 3.25);
+
+  % (A) UNROUTED SHARED EXPERTS: Real Mini MLP Hourglass Graphs (NO rectangles!)
+  \dsMlpGlyph{12.15}{5.05}{0.82}{ilOlive}{1}
+  \dsMlpGlyph{13.45}{5.05}{0.82}{ilOlive}{1}
+  \draw[ilOliveTxt, line width=0.75pt] (12.56, 5.05) -- (13.04, 5.05);
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilOliveTxt, anchor=south] at (12.80, 5.44)
+    {Shared Experts (always active)};
+
+  % (B) ANTICIPATORY ROUTER: Real Softmax Bar-Chart + Top-K Threshold + Lagged \theta_{t-\delta} Loop!
+  \begin{scope}[shift={(11.08, 2.68)}]
+    \draw[ilBlack, line width=0.65pt] (0,0) -- (1.12,0) (0,0) -- (0,1.02);
+    % 4 probability bars (bars 0 and 2 exceed dashed top-K threshold!)
+    \draw[ilBlack, fill=ilLilac, line width=0.55pt] (0.08,0) rectangle (0.28,0.82);
+    \draw[ilBlack!50, fill=white, line width=0.45pt] (0.34,0) rectangle (0.54,0.28);
+    \draw[ilBlack, fill=ilLilac, line width=0.55pt] (0.60,0) rectangle (0.80,0.74);
+    \draw[ilBlack!50, fill=white, line width=0.45pt] (0.86,0) rectangle (1.06,0.22);
+    % Top-K dashed cutoff line
+    \draw[ilRoseTxt, densely dashed, line width=0.65pt] (-0.04, 0.50) -- (1.14, 0.50);
+    \node[font=\fontsize{5.4}{6}\selectfont\bfseries\sffamily, text=ilButterTxt, anchor=north] at (0.56, -0.06)
+      {Anticipatory Router};
+    % Curved delay feedback loop showing cached lagged router parameters!
+    \draw[-{Stealth[length=2.8pt,width=2pt]}, ilRoseTxt, densely dashed, line width=0.7pt]
+      (0.95, 1.02) .. controls (0.85, 1.38) and (0.25, 1.38) .. (0.15, 1.02);
+    \node[font=\fontsize{5.4}{6}\selectfont\itshape\sffamily, text=ilRoseTxt, anchor=south] at (0.56, 1.28)
+      {cached $\theta^{\mathrm{r}}_{t-\delta}$};
+  \end{scope}
+
+  % (C) FINE-GRAINED ROUTED EXPERTS: 4 Mini MLP Hourglasses (2 Active Lilac, 2 Inactive Dashed!)
+  \dsMlpGlyph{13.45}{3.78}{0.76}{ilLilac}{1}
+  \dsMlpGlyph{13.45}{2.72}{0.76}{white}{0}
+  \dsMlpGlyph{13.45}{1.82}{0.76}{ilLilac}{1}
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilLilacTxt, anchor=south] at (13.45, 4.14)
+    {Routed Experts (top-$K$)};
+
+  % Clean curved gating arrows straight from Router into ONLY the 2 active MLP experts!
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilLilacTxt, line width=0.8pt]
+    (12.22, 3.45) .. controls (12.60, 3.65) .. (13.05, 3.78);
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilLilacTxt, line width=0.8pt]
+    (12.22, 2.95) .. controls (12.62, 2.15) .. (13.05, 1.82);
+
+  % (D) SwiGLU Clamping Curve + 4-bit FP4 QAT micro-glyph (drawn visually, ZERO text box!)
+  \begin{scope}[shift={(11.08, 1.56)}]
+    \draw[ilBlack!60, line width=0.45pt] (0,0) -- (0.95,0) (0.42,-0.12) -- (0.42,0.52);
+    \draw[ilRoseTxt, densely dashed, line width=0.55pt] (0.04, 0.42) -- (0.92, 0.42);
+    \draw[ilBlack, line width=0.85pt] (0.06, -0.03) .. controls (0.35, -0.05) and (0.45, 0.08) .. (0.64, 0.42) -- (0.90, 0.42);
+    \node[font=\fontsize{5.3}{5.9}\selectfont\sffamily, text=ilRoseTxt, anchor=north] at (0.48, -0.10) {SwiGLU clamp};
+  \end{scope}
+
+  % Active Routed Experts converge -> Weighted Sum (\Sigma) -> Merge with Shared (+) -> H^post!
+  \draw[ilBlack, fill=ilLilac, line width=0.75pt] (14.56, 2.80) circle (0.21);
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries, text=ilBlack] at (14.56, 2.80) {$\Sigma$};
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilLilacTxt, line width=0.8pt]
+    (13.84, 3.78) .. controls (14.22, 3.70) .. (14.44, 2.98);
+  \draw[-{Stealth[length=2.8pt,width=2pt]}, ilLilacTxt, line width=0.8pt]
+    (13.84, 1.82) .. controls (14.22, 1.92) .. (14.44, 2.62);
+
+  % Combine Shared Experts + Routed Sum at (+) -> straight UP into MoE H^post!
+  \draw[ilBlack, fill=ilOlive, line width=0.75pt] (15.18, 4.42) circle (0.21);
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries, text=ilBlack] at (15.18, 4.42) {$+$};
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilOliveTxt, line width=0.8pt, rounded corners=3pt]
+    (13.86, 5.05) -- (15.18, 5.05) -- (15.18, 4.65);
+  \draw[-{Stealth[length=3pt,width=2.2pt]}, ilLilacTxt, line width=0.8pt, rounded corners=3pt]
+    (14.78, 2.80) -- (15.18, 2.80) -- (15.18, 4.19);
+  \draw[-{Stealth[length=3.2pt,width=2.3pt]}, ilBlack, line width=0.85pt]
+    (15.18, 4.64) -- (15.18, 5.44);
+
+  % ============================================================================
+  % 6. FAR RIGHT: 4->1 mHC MERGE -> RMSNorm -> SOFTMAX PROBABILITY DISTRIBUTION
+  % ============================================================================
+  % 4 colored ribbons physically converge back to 1 stream (mirror of left fan-out!)
+  \foreach \k/\col in {0/ilOliveTxt, 1/ilSkyTxt, 2/ilButterTxt, 3/ilLilacTxt}{
+    \pgfmathsetmacro{\yl}{6.78 + \k*0.24}
+    \draw[\col, line width=1.05pt] (16.52, \yl) .. controls (17.02, \yl) and (17.05, 7.14) .. (17.42, 7.14);
+  }
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\sffamily, text=ilBlack, align=center] at (17.02, 6.26)
+    {mHC merge\\($4{\to}1$)};
+
+  % RMSNorm Circle (with mini zero-mean bell curve inside — NOT a box!)
+  \draw[ilBlack, fill=ilLilac, line width=0.8pt] (17.80, 7.14) circle (0.36);
+  \draw[ilBlack, line width=0.65pt] plot[domain=-0.24:0.24, samples=25] ({17.80+\x}, {6.98 + 0.28*exp(-38*\x*\x)});
+  \node[font=\fontsize{6.0}{6.6}\selectfont\bfseries\sffamily, text=ilLilacTxt, anchor=south] at (17.80, 7.56) {RMSNorm};
+
+  % Downward wide block-arrow -> Next-Token Softmax Distribution Curve!
+  \ilBlockArrowV{17.80}{6.72}{6.02}{ilLilac}
+
+  % Real Softmax Next-Token Probability Distribution Bar/Curve emitting y_t!
+  \begin{scope}[shift={(16.65, 4.38)}]
+    \draw[ilBlack, line width=0.7pt] (0,0) -- (2.35,0) (0,0) -- (0,1.45);
+    \foreach \bi/\bh/\bf in {0/0.22/ilGray!35, 1/0.38/ilGray!35, 2/1.22/ilRose, 3/0.46/ilGray!35, 4/0.18/ilGray!35, 5/0.12/ilGray!35}{
+      \draw[ilBlack, fill=\bf, line width=0.55pt] (0.14+\bi*0.35, 0) rectangle (0.38+\bi*0.35, \bh);
+    }
+    \node[font=\fontsize{6.2}{7}\selectfont\bfseries\sffamily, text=ilRoseTxt, anchor=south] at (0.96, 1.24) {$y_t$};
+    \node[font=\fontsize{6.2}{7}\selectfont\bfseries\sffamily, text=ilBlack, anchor=north] at (1.18, -0.08)
+      {Softmax $p(y_t \mid x_{<t})$};
+  \end{scope}
+
+  % Compact Single-Metric Visual Strip (like AlphaFold 3's pLDDT bar — ZERO spec table!)
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries\sffamily, text=ilSkyTxt, anchor=south west] at (16.65, 2.98)
+    {1M Context vs.\ V3.2};
+  \draw[ilBlack!45, fill=moTint, line width=0.55pt] (16.65, 2.66) rectangle (19.00, 2.90);
+  \draw[ilBlack, fill=ilSky, line width=0.75pt] (16.65, 2.66) rectangle (16.92, 2.90);
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilSkyTxt, anchor=west] at (17.02, 2.78) {10\% KV};
+
+  \draw[ilBlack!45, fill=moTint, line width=0.55pt] (16.65, 2.26) rectangle (19.00, 2.50);
+  \draw[ilBlack, fill=ilOlive, line width=0.75pt] (16.65, 2.26) rectangle (17.30, 2.50);
+  \node[font=\fontsize{5.8}{6.4}\selectfont\bfseries\sffamily, text=ilOliveTxt, anchor=west] at (17.40, 2.38) {27\% FLOPs};
+
+  \node[font=\fontsize{6.0}{6.6}\selectfont\sffamily, text=ilOliveTxt, anchor=west] at (16.65, 1.82)
+    {\hrCheck\ 1.6T / 49B act. (Muon)};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,41 @@
+% ==============================================================================
+% Template A: Vertical Banded Spine (Single-Column Portrait Archetype)
+% Ideal print width: 3.3 - 4.0 in | Native canvas width: ~10.0 cm
+% Compile with: python3 scripts/compile_and_preflight.py <file>.tex --target-width-in 3.5
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % --- 1. Outer Trust Domain Rail (x = 0.0 .. 0.42) ---
+  \hrOuterTrustRail{12.0}{9.4}{0.0}{domain A}
+  \hrOuterTrustRail{9.3}{3.1}{0.0}{core service}
+  \hrOuterTrustRail{3.0}{0.0}{0.0}{domain B}
+
+  % --- 2. Inner Stage Tabs + Hairlines (x = 0.50 .. 1.02, span to x = 9.8) ---
+  \hrVertBand{12.0}{9.4}{0.50}{9.8}{Stage 1}{hrSlate}{hrSlateFill}
+  \hrVertBand{9.4}{6.2}{0.50}{9.8}{Stage 2}{hrBlue}{hrBlueFill}
+  \hrVertBand{6.2}{3.1}{0.50}{9.8}{Stage 3}{hrTeal}{hrTealFill}
+  \hrVertBand{3.1}{0.0}{0.50}{9.8}{Stage 4}{hrGreen}{hrGreenFill}
+
+  % --- 3. Populate Central Spine (x ~ 5.2) with Domain Micro-Visualizations ---
+  \hrChainHoriz{3.6}{10.9}{4}{2}{hrSlate}{hrSlateFill}
+  \hrMerkleTree{5.2}{9.7}{0.7}{2}{hrBlue}{hrBlueFill}
+  \draw[hrFlow] (5.2,9.6) -- (5.2,8.5);
+  \node[hrHex, draw=hrBlue, fill=hrBlueFill, text=hrBlue] (art1) at (5.2,7.8) {$\pi_1$};
+  \hrHalvingBars{6.6}{8.4}{1.8}{0.14}{0.08}{hrBlue}{hrBlueFill}
+  \draw[hrFlow] (art1.south) -- (5.2,5.6);
+  \hrMatrixGrid{4.4}{4.2}{5}{4}{0.26}{hrTeal}{hrTealMid!55}{1/1,2/3,3/2,4/4,5/1,2/2,4/1}
+  \hrNormBall{7.3}{4.7}{0.48}{hrTeal}{hrTeal}
+  \draw[hrFlow] (5.05,4.2) -- (5.05,2.7);
+  \hrContractCard{3.7}{0.6}{2.8}{2.0}{hrSlate}{white}{Verifier}{%
+    \hrCheck\ invariant 1\\
+    \hrCheck\ invariant 2\\
+    \hrCheck\ invariant 3}
+  \draw[hrReject] (7.8,1.6) -- (6.58,1.6) node[pos=0.0, right, hrRejLbl] {\hrCross\ replay};
+\end{tikzpicture}
+\end{document}

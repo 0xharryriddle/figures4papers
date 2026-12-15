@@ -1,0 +1,131 @@
+% ==============================================================================
+% Benchmark 07: Kubernetes Control Plane & Level-Triggered Reconciliation Hub
+% Reference: Burns et al. (ACM Queue / Borg, Omega, and Kubernetes 2016)
+% Archetype E: Radial Hub-and-Spoke Closed-Loop Control Plane (~7.0 in)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+\input{hr_topologies.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- Center Coordinate Reference: Hub at (9.6, 6.2) ---
+  % ============================================================================
+  % 1. CONCENTRIC CENTRAL HUB: kube-apiserver RING + etcd RAFT CORE
+  % ============================================================================
+  % Outer Concentric API Server Ring (radius 2.95 cm)
+  \draw[hrBlue, fill=hrBluePale!55, line width=0.9pt] (9.6, 6.2) circle (2.95);
+  \node[font=\footnotesize\bfseries, text=hrBlue, fill=hrBluePale!90, inner xsep=3pt] at (9.6, 8.78) {\texttt{kube-apiserver} (only etcd writer)};
+
+  % 4 Ordered Admission / Auth Guard Stops along top/left perimeter of API ring
+  \node[hrCell, draw=hrBlue, fill=white, font=\fontsize{6.2}{7}\selectfont, rounded corners=1.2pt] (gAuth) at (7.55, 8.20) {AuthN/RBAC};
+  \node[hrCell, draw=hrAmber, fill=hrAmberPale, text=hrAmber, font=\fontsize{6.2}{7}\selectfont, rounded corners=1.2pt] (gWeb) at (11.65, 8.20) {Webhook/Quota};
+
+  % Crimson Admission Rejections radiating cleanly UPWARD-OUTWARD clear of API ring title!
+  \draw[hrReject] (gAuth.north west) -- (6.35, 9.75) node[above, hrRejLbl] {\hrCross\ 403 RBAC denied};
+  \draw[hrReject] (gWeb.north east) -- (12.85, 9.75) node[above, hrRejLbl] {\hrCross\ 422 policy / quota};
+
+  % Inner Core: etcd MVCC Raft Store (radius 1.72 cm)
+  \draw[hrAmber, fill=white, line width=0.95pt] (9.6, 6.2) circle (1.72);
+  \node[font=\footnotesize\bfseries, text=hrAmber] at (9.6, 7.42) {\texttt{etcd} (Raft KV)};
+  \hrDiskCyl{8.82}{6.78}{0.72}{0.72}{hrAmber}{hrAmberFill}
+  \hrQuorumRow{9.68}{6.42}{3}{2}{0.48}{hrAmber}{hrAmberFill}
+  \node[hrSub, text=hrAmber] at (10.16, 6.02) {quorum};
+  \node[hrCell, draw=hrAmber, fill=hrAmberPale, text=hrAmber, font=\fontsize{6.2}{7}\selectfont, minimum height=0.34cm]
+    at (9.6, 5.22) {\texttt{MVCC rev=4182}};
+
+  % ============================================================================
+  % 2. TOP-LEFT EXTERNAL ENTRY: DECLARATIVE SPEC (kubectl apply)
+  % ============================================================================
+  \hrLaptopIcon{1.35}{10.55}{0.95}
+  \node[hrLbl, anchor=north] at (1.35, 10.12) {\texttt{kubectl apply}};
+  \hrDocIcon{3.10}{10.72}{1.10}{hrBlue}{hrBlueFill}{0}
+  \node[hrSub, text=hrBlue, anchor=north] at (3.10, 10.22) {YAML \texttt{spec}};
+  \draw[hrFlow] (1.82, 10.72) -- (2.82, 10.72);
+  \draw[hrFlowBlue, line width=0.9pt] (3.42, 10.62) -- (6.85, 8.45) node[midway, above, sloped, hrSub, text=hrBlue] {REST / gRPC};
+
+  % ============================================================================
+  % 3. LEFT-MID SPOKE (W): WATCH EVENT STREAM & INFORMER CACHE
+  % ============================================================================
+  \draw[hrSlate!60, fill=hrSlateFill!40, line width=0.55pt, rounded corners=3pt] (0.25, 5.05) rectangle (5.45, 7.55);
+  \node[font=\footnotesize\bfseries, text=hrSlate, anchor=north west] at (0.42, 7.42) {Informer Cache \& Watch};
+  \hrQueuePipe{0.55}{5.95}{1.75}{0.48}{hrBlue}{hrBlueFill}
+  \node[hrSub, anchor=north] at (1.42, 5.88) {event ring (\texttt{rev})};
+  \node[hrCell, fill=hrGreenPale, draw=hrGreen, text=hrGreen, font=\fontsize{6}{6.5}\selectfont, minimum height=0.32cm] (ev1) at (3.95, 6.72) {\texttt{ADDED}};
+  \node[hrCell, fill=hrAmberPale, draw=hrAmber, text=hrAmber, font=\fontsize{6}{6.5}\selectfont, minimum height=0.32cm] (ev2) at (3.95, 6.18) {\texttt{MODIFIED}};
+  \node[hrCell, fill=hrRedPale, draw=hrRed, text=hrRed, font=\fontsize{6}{6.5}\selectfont, minimum height=0.32cm] (ev3) at (3.95, 5.64) {\texttt{DELETED}};
+  \draw[hrFlowBlue] (2.40, 6.19) -- (3.15, 6.19);
+  % Watch stream bidirectional link to API ring
+  \draw[hrDashBlue, line width=0.8pt] (6.65, 6.45) -- (5.50, 6.45) node[midway, above, hrSub, text=hrBlue] {watch};
+  \draw[hrFlow] (5.50, 5.95) -- (6.65, 5.95) node[midway, below, hrSub] {list};
+
+  % ============================================================================
+  % 4. TOP-RIGHT SPOKE (NE): kube-scheduler (FILTER -> SCORE -> BIND LOOP)
+  % ============================================================================
+  \draw[hrTeal!70, fill=hrTealPale!35, line width=0.6pt, rounded corners=3pt] (14.15, 8.20) rectangle (19.35, 11.45);
+  \node[font=\footnotesize\bfseries, text=hrTeal, anchor=north west] at (14.32, 11.32) {\texttt{kube-scheduler}};
+  \hrReconcileLoop{15.08}{9.82}{0.46}{hrTeal}
+  \node[font=\fontsize{5.8}{6.5}\selectfont\bfseries, text=hrTeal] at (15.08, 9.82) {loop};
+  \node[hrSub, text=hrTeal, anchor=north] at (15.08, 9.24) {Filter $\to$ Score};
+
+  % Node Scoring Ranked Bars micro-visualization!
+  \node[hrSub, anchor=south] at (17.58, 10.65) {node score rank};
+  \hrRankBars{16.45}{10.48}{2.20}{0.17}{hrTeal}{hrTealFill}
+  \node[hrSub, text=hrTeal, anchor=west] at (18.72, 10.40) {\texttt{n2}};
+  \node[hrSub, anchor=west] at (18.72, 10.16) {\texttt{n1}};
+  \node[hrSub, anchor=west] at (18.72, 9.92) {\texttt{n3}};
+  \node[hrSub, text=hrGreen, anchor=west] at (16.38, 8.68) {\hrCheck\ bind \texttt{Pod} $\to$ \texttt{node-2}};
+  \draw[hrReject] (16.12, 8.68) -- (14.65, 8.68) node[below, hrRejLbl, xshift=0.72cm] {\hrCross\ unschedulable};
+
+  % Radial spoke API <-> Scheduler (cleanly below Webhook/Quota!)
+  \draw[hrDashTeal, line width=0.8pt] (12.32, 7.38) -- (14.12, 8.85) node[midway, above, sloped, hrSub, text=hrTeal, fill=white, inner sep=1pt] {watch pending};
+  \draw[hrFlowTeal, line width=0.85pt] (14.12, 8.38) -- (12.48, 6.95) node[midway, below, sloped, hrSub, text=hrTeal, fill=white, inner sep=1pt] {write binding};
+
+  % ============================================================================
+  % 5. BOTTOM-LEFT SPOKE (SW): CONTROLLER MANAGER (DESIRED vs ACTUAL DIFF LOOP)
+  % ============================================================================
+  \draw[hrBlue!70, fill=hrBluePale!35, line width=0.6pt, rounded corners=3pt] (0.25, 0.55) rectangle (6.10, 3.85);
+  \node[font=\footnotesize\bfseries, text=hrBlue, anchor=north west] at (0.42, 3.72) {\texttt{kube-controller-manager}};
+  \hrReconcileLoop{1.22}{2.22}{0.48}{hrBlue}
+  \node[font=\fontsize{5.8}{6.5}\selectfont\bfseries, text=hrBlue] at (1.22, 2.22) {Diff};
+  \node[hrSub, text=hrBlue, anchor=north] at (1.22, 1.62) {level-triggered};
+
+  % Desired vs Actual Replica Diff micro-bars!
+  \hrCompareBar{3.10}{2.58}{2.12}{0.32}{Desired}{0.95}{hrBlue}{hrBlueFill}{3 pods}
+  \hrCompareBar{3.10}{2.05}{2.12}{0.32}{Actual}{0.63}{hrAmber}{hrAmberFill}{2 pods}
+  \node[hrPill, draw=hrBlue, fill=hrBlueFill, text=hrBlue, font=\scriptsize\bfseries] at (4.15, 1.18) {$\Delta = +1$ Pod $\to$ create};
+
+  % Radial spoke API <-> Controller Manager
+  \draw[hrDashBlue, line width=0.8pt] (7.25, 4.45) -- (6.14, 3.48) node[midway, above, sloped, hrSub, text=hrBlue, fill=white, inner sep=1pt] {observe};
+  \draw[hrFlowBlue, line width=0.85pt] (6.14, 2.95) -- (7.58, 4.05) node[midway, below, sloped, hrSub, text=hrBlue, fill=white, inner sep=1pt] {reconcile};
+
+  % ============================================================================
+  % 6. BOTTOM-RIGHT SPOKE (SE): WORKER NODE (KUBELET + CRI + CNI DATA PLANE)
+  % ============================================================================
+  \draw[hrGreen!75, fill=hrGreenPale!35, line width=0.65pt, rounded corners=3pt] (13.35, 0.55) rectangle (19.35, 4.45);
+  \node[font=\footnotesize\bfseries, text=hrGreen, anchor=north west] at (13.52, 4.32) {Worker Node (\texttt{kubelet} + CRI/CNI)};
+  \hrReconcileLoop{14.28}{2.75}{0.46}{hrGreen}
+  \node[font=\fontsize{5.8}{6.5}\selectfont\bfseries, text=hrGreen] at (14.28, 2.75) {sync};
+  \node[hrSub, text=hrGreen, anchor=north] at (14.28, 2.18) {PodSpec};
+
+  % Running Pods as isometric cubes + cgroup/netns strip!
+  \hrChainHoriz{15.65}{2.85}{3}{3}{hrGreen}{hrGreenFill}
+  \node[hrSub, text=hrGreen] at (17.15, 3.55) {Pods (cgroups / netns)};
+
+  % Readiness & Liveness Health Card (CrashLoopBackOff stays 100% inside card!)
+  \node[hrCell, draw=hrGreen, fill=white, font=\scriptsize] (prb) at (17.10, 1.85) {\hrCheck\ Ready / Healthy};
+  \draw[hrReject] (prb.south) -- (17.10, 1.15) node[below, hrRejLbl] {\hrCross\ \texttt{CrashLoopBackOff}};
+
+  % Radial spoke API <-> Kubelet
+  \draw[hrDashGreen, line width=0.8pt] (12.05, 4.55) -- (13.32, 3.68) node[midway, above, sloped, hrSub, text=hrGreen, fill=white, inner sep=1pt] {watch \texttt{n2}};
+  \draw[hrFlowGreen, line width=0.85pt] (13.32, 3.12) -- (11.72, 4.18) node[midway, below, sloped, hrSub, text=hrGreen, fill=white, inner sep=1pt] {patch \texttt{status}};
+
+  % Bottom Center Legend: Level-Triggered Guarantee
+  \node[hrPillGreen, font=\scriptsize] at (9.6, 1.15) {\hrCheck\ Level-triggered: self-heals lost events via \texttt{etcd} state};
+
+\end{tikzpicture}
+\end{document}

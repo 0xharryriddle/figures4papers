@@ -1,0 +1,83 @@
+{
+  "source": "benchmarks/09_hybrid_rag_dual_track/diagram.tex",
+  "output_dir": "benchmarks/09_hybrid_rag_dual_track/output",
+  "compile_ok": true,
+  "pdflatex_rc": 0,
+  "log_audit": {
+    "errors": [],
+    "overfull_hbox": 0,
+    "undefined_refs": 0
+  },
+  "target_width_in": 7.0,
+  "svg_ok": true,
+  "png_ok": true,
+  "gray_png_ok": true,
+  "geometry": {
+    "pages": 1,
+    "width_pt": 574.154,
+    "height_pt": 331.872,
+    "width_in": 7.974,
+    "height_in": 4.609,
+    "width_cm": 20.25,
+    "height_cm": 11.71,
+    "aspect_ratio": 1.73
+  },
+  "text_geometry_audit": {
+    "available": true,
+    "word_count": 111,
+    "overlap_count": 0,
+    "overlaps": [],
+    "margin_clip_count": 0,
+    "margin_clips": []
+  },
+  "pixels": {
+    "png_size_px": [
+      2393,
+      1383
+    ]
+  },
+  "source_audit": {
+    "style": "ieee-tikz-serif",
+    "palette": "academic-classic",
+    "total_domain_primitives": 15,
+    "unique_primitive_types": 12,
+    "primitive_breakdown": {
+      "\\hrGateSieve[HV]": 1,
+      "\\hrLaptopIcon": 1,
+      "\\hrDiskCyl": 1,
+      "\\hrMatrixGrid": 1,
+      "\\hrTrapezoid": 3,
+      "\\hrContractCard": 1,
+      "\\hrDocIcon": 2,
+      "\\hrHnswGraph": 1,
+      "\\hrRankBars": 1,
+      "\\hrTextChunks": 1,
+      "\\hrTfidfSpark": 1,
+      "hrHex": 1
+    },
+    "plain_generic_boxes": 0,
+    "drop_shadow_violations": 0,
+    "long_prose_warnings": [],
+    "min_native_micro_pt": 6.2,
+    "body_native_pt": 8.0
+  },
+  "print_legibility": {
+    "scale_factor_at_target_width": 0.878,
+    "estimated_body_print_pt": 7.02,
+    "estimated_micro_print_pt": 5.44,
+    "body_legibility_ok": true
+  },
+  "gates": {
+    "compile_clean": true,
+    "single_page": true,
+    "no_overfull_hbox": true,
+    "zero_text_overlaps": true,
+    "zero_margin_clips": true,
+    "no_drop_shadows": true,
+    "no_long_prose_boxes": true,
+    "rich_domain_primitives": true,
+    "body_print_legible": true,
+    "color_and_gray_rendered": true
+  },
+  "gates_passed": true
+}

@@ -1,0 +1,227 @@
+% ==============================================================================
+% Benchmark 03: TLS 1.3 (RFC 8446) Hybrid PQ (X25519MLKEM768) End-to-End Flow
+% Reference: RFC 8446 + IETF draft-ietf-tls-ecdhe-mlkem
+% Archetype B: Horizontal Spine + Top Transcript Bus + Bottom FSM (~7.0 in)
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\input{hr_systems.tex}
+\input{hr_crypto_math.tex}
+\input{hr_security.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- 1. Top Trust / Protocol Phase Brackets (y = 9.45) ---
+  \hrTopTrustBracket{0.1}{3.4}{9.45}{Client}
+  \hrTopTrustBracket{3.6}{14.8}{9.45}{1-RTT Hybrid PQ Handshake \& Key Schedule}
+  \hrTopTrustBracket{15.0}{21.4}{9.45}{Protected Record Layer}
+
+  % --- 2. Faint Vertical Stage Dividers ---
+  \foreach \vx in {3.5, 7.2, 11.1, 14.9, 18.2}{
+    \draw[hrGridLine, densely dashed, line width=0.5pt] (\vx, 1.85) -- (\vx, 9.05);
+  }
+
+  % --- 3. Top Global Cryptographic Transcript Bus (y = 8.55) ---
+  \draw[hrAmber, line width=0.8pt] (1.85, 8.55) -- (13.92, 8.55);
+  \hrSpongeStack{9.55}{8.28}{0.54}{0.52}{hrInk}
+  \node[hrLbl, text=hrAmber, font=\footnotesize\bfseries, fill=white, inner xsep=3pt] at (6.50, 8.55) {Transcript $H_{\mathrm{tr}} = \text{SHA-384}(\text{CH}\|\text{SH}\|\text{EE}\|\text{Cert})$};
+  \node[hrSub, anchor=west] at (10.16, 8.74) {binding};
+  \draw[hrDashAmber] (1.85, 6.18) -- (1.85, 8.55);
+  % Clean unobstructed drop into HKDF Stage 3 (x = 9.82, clear of title!)
+  \draw[hrDashAmber] (9.82, 8.25) -- (9.82, 7.12);
+  % Clean unobstructed drop directly into top-right of Auth & Finished Card (x = 13.92)
+  \draw[hrDashAmber] (13.92, 8.55) -- (13.92, 5.72);
+
+  % ============================================================================
+  % STAGE 1: CLIENTHELLO & KEYSHARE (x = 0.1 .. 3.4)
+  % ============================================================================
+  \hrLaptopIcon{0.82}{7.22}{0.95}
+  \node[hrSub] at (0.82, 6.78) {client};
+  \hrFuzzerIcon{2.42}{7.34}{0.88}
+  \node[hrRejLbl] at (2.42, 6.86) {MITM};
+
+  % ClientHello segmented wire packet (label neatly tucked bottom-left, zero wire crossing!)
+  \node[hrCell, fill=hrSlateFill, minimum width=0.68cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont] (ch1) at (0.58, 5.76) {\texttt{0303}};
+  \node[hrCell, fill=white, minimum width=0.68cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of ch1] (ch2) {\texttt{rand}};
+  \node[hrCell, fill=hrBlueFill, draw=hrBlue, minimum width=0.72cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of ch2] (ch3) {\texttt{ciph}};
+  \node[hrCell, fill=hrTealFill, draw=hrTeal, minimum width=0.76cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont, right=0pt of ch3] (ch4) {\texttt{ks\_pq}};
+  \node[hrSub, anchor=north west] at (0.20, 5.52) {\texttt{ClientHello}};
+  \draw[hrFlow] (0.82, 6.62) -- (0.82, 5.98);
+  \draw[hrFlowRed] (2.42, 6.68) -- (2.42, 5.98);
+
+  % TLS Shield + Downgrade Sentinel Rejection
+  \hrTlsShield{1.72}{4.48}{0.95}
+  \node[hrSub, anchor=west] at (2.06, 4.48) {TLS 1.3};
+  \draw[hrFlow] (1.72, 5.54) -- (1.72, 4.88);
+  \draw[hrReject] (1.72, 4.08) -- (1.72, 3.30) node[below, hrRejLbl, align=center] {\hrCross\ \texttt{DOWNGRD\textbackslash x01}\\alert 70};
+
+  % Spine arrow Stage 1 -> Stage 2 (splits to X25519 + ML-KEM)
+  \draw[hrFlow] (3.06, 5.76) -- (3.85, 6.72);
+  \draw[hrFlowTeal] (3.06, 5.76) -- (3.85, 4.68);
+
+  % ============================================================================
+  % STAGE 2: HYBRID PQ KEY EXCHANGE (X25519 + ML-KEM-768) (x = 3.6 .. 7.1)
+  % ============================================================================
+  % Upper track: Classical X25519 Elliptic Curve
+  \hrMiniEllipticCurve{3.90}{6.28}{1.45}{1.05}{hrBlue}
+  \node[hrLbl, text=hrBlue, anchor=south] at (4.62, 7.38) {X25519 ECDH};
+  \node[hrSub, text=hrBlue, anchor=north] at (4.62, 6.22) {$y^2{=}x^3{+}Ax^2{+}x$};
+
+  % Lower track: Post-Quantum ML-KEM-768 (generous horizontal spacing!)
+  \hrNttButterfly{3.68}{4.22}{0.72}{0.80}{hrTeal}
+  \node[hrSub, text=hrTeal, anchor=north] at (4.04, 4.14) {NTT};
+  \hrMatrixGrid{4.62}{4.20}{4}{4}{0.20}{hrTeal}{hrTealMid!55}{1/2,2/4,3/1,4/3,2/2,3/3,1/4}
+  \node[hrSub, text=hrTeal, anchor=north] at (5.02, 4.14) {$A \in R_q^{3\times 3}$};
+  \hrNormBall{6.32}{4.60}{0.38}{hrTeal}{hrTeal}
+  \node[hrSub, text=hrTeal, anchor=north] at (6.32, 4.14) {$\|e\|_\infty{\le}\eta$};
+  \node[hrLbl, text=hrTeal, anchor=south] at (4.85, 5.18) {ML-KEM-768 (M-LWE)};
+  \draw[hrDashTeal] (4.44, 4.60) -- (4.60, 4.60);
+  \draw[hrDashTeal] (5.45, 4.60) -- (5.90, 4.60);
+
+  % Hybrid Combiner Hexagon K_hyb
+  \node[hrHex, draw=hrTeal, fill=hrTealFill, text=hrTeal, minimum size=0.76cm] (khyb) at (6.65, 6.12) {$K_{\mathrm{hyb}}$};
+  \draw[hrFlowBlue] (5.40, 6.76) -- (khyb.north west);
+  \draw[hrFlowTeal] (6.46, 5.02) -- (khyb.south);
+
+  % Spine arrow Stage 2 -> Stage 3
+  \draw[hrFlowAmber] (khyb.east) -- (7.68, 6.12) |- (7.80, 5.82);
+
+  % ============================================================================
+  % STAGE 3: HKDF KEY SCHEDULE CASCADE (RFC 8446) (x = 7.3 .. 11.0)
+  % ============================================================================
+  % Title cleanly left of transcript drop (x = 8.30), zero wire overlap!
+  \node[hrLbl, text=hrAmber, font=\footnotesize\bfseries, anchor=south] at (8.30, 7.35) {HKDF Schedule};
+
+  % Stage 3.1: Early Secret
+  \node[hrOp, draw=hrAmber, fill=hrAmberPale, text=hrAmber] (ex1) at (8.05, 6.88) {\scriptsize Ex};
+  \node[hrCell, draw=hrAmber, fill=hrAmberPale, minimum width=1.18cm, minimum height=0.36cm, font=\scriptsize] (sEarly) at (9.45, 6.88) {Early $S_0$};
+  \draw[hrFlowAmber] (ex1) -- (sEarly);
+  \draw[hrReject] (sEarly.east) -- (10.75, 6.88) node[below, hrRejLbl, xshift=-0.35cm] {\hrCross\ 0-RTT};
+
+  % Stage 3.2: Handshake Secret (takes K_hyb!)
+  \node[hrOp, draw=hrAmber, fill=hrAmberFill, text=hrAmber] (ex2) at (8.05, 5.82) {\scriptsize Ex};
+  \node[hrHex, draw=hrAmber, fill=hrAmberFill, text=hrAmber, minimum size=0.68cm] (sHS) at (9.45, 5.82) {HS};
+  \draw[hrFlowAmber] (ex1.south) -- (ex2.north);
+  \draw[hrFlowAmber] (ex2) -- (sHS);
+  \node[hrCell, draw=hrBlue, fill=hrBluePale, minimum width=1.12cm, minimum height=0.32cm, font=\fontsize{6}{6.5}\selectfont] (khs) at (10.40, 5.16) {$K_{\mathrm{hs}}, \text{IV}$};
+  \draw[hrDashAmber] (sHS.south east) -- (khs.north);
+
+  % Stage 3.3: Master Secret -> App Traffic Keys
+  \node[hrOp, draw=hrAmber, fill=hrAmberFill, text=hrAmber] (ex3) at (8.05, 4.38) {\scriptsize Ex};
+  \node[hrHex, draw=hrAmber, fill=hrAmberFill, text=hrAmber, minimum size=0.68cm] (sMS) at (9.45, 4.38) {MS};
+  \draw[hrFlowAmber] (ex2.south) -- (ex3.north);
+  \draw[hrFlowAmber] (ex3) -- (sMS);
+  \node[hrCell, draw=hrGreen, fill=hrGreenFill, text=hrGreen, font=\scriptsize\bfseries, minimum width=1.65cm, minimum height=0.36cm] (kapp) at (9.50, 3.32) {$K_{\mathrm{app}}, \text{IV}_{\mathrm{app}}$};
+  \draw[hrFlowGreen] (sMS.south) -- (kapp.north);
+
+  % Clean elbow from HS into Auth & Finished card (never crosses leaf cert!)
+  \draw[hrFlowAmber] (sHS.east) -- (11.30, 5.82) |- (11.62, 5.10);
+
+  % Clean elbow from K_app/IV_app into Stage 5 AEAD CTR (routed along x = 15.10, NEVER crosses ciphertext!)
+  \draw[hrFlowGreen] (kapp.east) -- (15.10, 3.32) |- (16.30, 5.70);
+
+  % ============================================================================
+  % STAGE 4: SERVER AUTH, CERT CHAIN & FINISHED VERIFY (x = 11.2 .. 14.8)
+  % ============================================================================
+  % X.509 Cert Chain Tree cleanly positioned above card
+  \hrMerkleTree{12.25}{6.42}{0.66}{3}{hrBlue}{hrBlueFill}
+  \node[hrSub, text=hrBlue, anchor=south] at (12.25, 7.26) {X.509 Root CA};
+  \node[hrSub, anchor=west] at (12.96, 6.42) {leaf + \texttt{CV}};
+
+  % Folded-Corner Handshake Verifier Card
+  \hrContractCard{11.65}{3.72}{2.85}{1.98}{hrInk}{white}{Auth \& Finished}{%
+    \hrCheck\ CA chain valid\\
+    \hrCheck\ \texttt{ML-DSA} $\sigma(H_{\mathrm{tr}})$\\
+    \hrCheck\ $\text{HMAC}(f_k, H_{\mathrm{tr}})$}
+
+  \draw[hrDashBlue] (12.52, 6.32) -- (12.52, 5.74);
+  \draw[hrReject] (13.10, 3.68) -- (13.10, 3.00) node[below, hrRejLbl] {\hrCross\ bad sig / MITM};
+
+  % Spine arrow Stage 4 -> Stage 5
+  \draw[hrFlow] (14.54, 4.62) -- (15.30, 4.62);
+
+  % ============================================================================
+  % STAGE 5: AEAD AES-256-GCM RECORD LAYER (x = 15.0 .. 18.1)
+  % ============================================================================
+  \node[hrLbl, text=hrTeal, font=\footnotesize\bfseries, anchor=south] at (16.62, 7.35) {AES-256-GCM AEAD};
+
+  % Plaintext block strip
+  \hrGateSieveH{15.48}{6.62}{2.25}{0.36}{4}{hrBlue}{hrBluePale}
+  \node[hrSub, anchor=south] at (16.60, 7.00) {plaintext blocks $P_i$};
+
+  % Counter XOR combiner circle
+  \node[hrOp, draw=hrTeal, fill=hrTealFill, text=hrTeal, minimum size=0.46cm] (xorOp) at (16.60, 5.70) {$\oplus$};
+  \node[hrSub, text=hrTeal, anchor=south east] at (16.32, 5.76) {$\text{CTR}(\text{IV}{\oplus}\text{seq})$};
+  \draw[hrFlowBlue] (16.60, 6.58) -- (xorOp.north);
+
+  % Encrypted Record Wire Packet (cross-stage color echo, zero crossing wires!)
+  \node[hrCell, fill=hrSlateFill, minimum width=0.58cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont] (rcH) at (15.65, 4.62) {\texttt{hdr}};
+  \node[hrCell, fill=hrTealFill, draw=hrTeal, minimum width=1.12cm, minimum height=0.38cm, font=\scriptsize, right=0pt of rcH] (rcC) {ciphertext};
+  \node[hrCell, fill=hrAmberFill, draw=hrAmber, text=hrAmber, minimum width=0.72cm, minimum height=0.38cm, font=\fontsize{6}{6.5}\selectfont\bfseries, right=0pt of rcC] (rcT) {\texttt{tag16}};
+  \draw[hrFlowTeal] (xorOp.south) -- (16.60, 4.84);
+
+  % Bad AEAD tag rejection spur
+  \draw[hrReject] (rcT.south) -- (17.58, 3.68) node[below, hrRejLbl] {\hrCross\ alert 20 tag};
+
+  % Spine arrow Stage 5 -> Stage 6
+  \draw[hrFlowGreen] (rcT.east) -- (18.52, 4.62);
+
+  % ============================================================================
+  % STAGE 6: PROTECTED APP STREAM & KEY UPDATE (x = 18.3 .. 21.4)
+  % ============================================================================
+  % Monotonic 64-bit Nonce / KeyUpdate Ruler (clean vertical spacing above App Channel!)
+  \hrNumberLine{18.58}{7.02}{2.55}{$0$}{$\text{seq}_{64}$}{$2^{24}$}{0.45}{hrGreen}
+  \node[hrSub, text=hrGreen, anchor=south] at (19.85, 7.16) {nonce / \texttt{KeyUpdate}};
+
+  % Verified App Channel Card
+  \hrContractCard{18.55}{3.98}{2.72}{2.22}{hrInk}{white}{App Channel}{%
+    \hrCheck\ forward secrecy\\
+    \hrCheck\ PQ confidentiality\\
+    \hrCheck\ replay-free \texttt{seq}\\
+    \hrCheck\ AEAD integrity}
+
+  \draw[hrDashGreen] (19.85, 6.56) -- (19.85, 6.24);
+  % Isometric green delivered app stream cubes
+  \hrChainHoriz{18.95}{3.04}{3}{3}{hrGreen}{hrGreenFill}
+  \draw[hrFlowGreen] (19.85, 3.96) -- (19.85, 3.52);
+
+  % ============================================================================
+  % SYNCHRONIZED BOTTOM FSM TRACK (y = 2.02, failure pills y = 1.24)
+  % ============================================================================
+  \node[hrLbl, font=\footnotesize\bfseries, text=hrGray] at (0.55, 2.02) {FSM};
+  \node[hrPill] (t1) at (1.85, 2.02) {Start};
+  \node[hrPill] (t2) at (5.35, 2.02) {KeyExch};
+  \node[hrPill] (t3) at (9.15, 2.02) {Derived};
+  \node[hrPill] (t4) at (13.05, 2.02) {Authed};
+  \node[hrPill] (t5) at (16.55, 2.02) {AEAD};
+  \node[hrPillGreen] (t6) at (19.85, 2.02) {Connected};
+
+  \draw[hrFlow] (t1) -- (t2);
+  \draw[hrFlow] (t2) -- (t3);
+  \draw[hrFlow] (t3) -- (t4);
+  \draw[hrFlow] (t4) -- (t5);
+  \draw[hrFlow] (t5) -- (t6);
+
+  % Stage-aligned failure pills (clear breathing space above stage rail!)
+  \node[hrPillRed] (tr1) at (1.85, 1.24) {Alert 70};
+  \node[hrPillRed] (tr3) at (9.15, 1.24) {0-RTT Dup};
+  \node[hrPillRed] (tr4) at (13.05, 1.24) {Bad Cert};
+  \node[hrPillRed] (tr5) at (16.55, 1.24) {Tag Fail};
+  \draw[hrReject] (t1.south) -- (tr1.north);
+  \draw[hrReject] (t3.south) -- (tr3.north);
+  \draw[hrReject] (t4.south) -- (tr4.north);
+  \draw[hrReject] (t5.south) -- (tr5.north);
+
+  % ============================================================================
+  % BOTTOM NUMBERED STAGE RAIL (y = 0.08)
+  % ============================================================================
+  \hrStageFoot{0.1}{3.4}{0.08}{1}{ClientHello}{1}
+  \hrStageFoot{3.6}{7.1}{0.08}{2}{Hybrid KEM}{1}
+  \hrStageFoot{7.3}{11.0}{0.08}{3}{HKDF Keys}{1}
+  \hrStageFoot{11.2}{14.8}{0.08}{4}{Auth \& Fin}{1}
+  \hrStageFoot{15.0}{18.1}{0.08}{5}{AEAD Record}{1}
+  \hrStageFoot{18.3}{21.4}{0.08}{6}{App Stream}{0}
+
+\end{tikzpicture}
+\end{document}

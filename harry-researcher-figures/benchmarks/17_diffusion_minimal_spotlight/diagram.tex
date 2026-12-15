@@ -1,0 +1,131 @@
+% ==============================================================================
+% Benchmark 17: Latent Diffusion Conditioning & CFG — Minimalist Grayscale + Spotlight
+% Reference: Rombach et al. (CVPR 2022) + Ho & Salimans CFG (2022)
+% STYLE 4: minimal-gray-spotlight (Pure White, 80% Neutral Grayscale + 1 Focus Blue!)
+% Modeled on real Stanford/CMU Ipe / OmniGraffle / Keynote NeurIPS/ICLR figures.
+% ==============================================================================
+\documentclass[tikz,border=4pt]{standalone}
+\input{hr_tokens.tex}
+\usepackage[scaled=0.90]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\input{hr_styles.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % --- PURE WHITE CANVAS, ZERO PASTEL CARDS, ZERO MARKETING BANNERS! ---
+
+  % ============================================================================
+  % 1. NEUTRAL GRAYSCALE BACKBONE: PIXEL -> VAE -> U-NET 2.5D SLABS -> VAE DECODER
+  % ============================================================================
+  % Pixel Tensor (neutral grayscale)
+  \mgIsoTensor{0.20}{4.85}{0.38}{2.35}{0.60}{mgInk}{mgLight}
+  \mgIsoTensor{0.62}{4.85}{0.20}{2.35}{0.60}{mgInk}{mgMid}
+  \node[font=\scriptsize\bfseries\sffamily, text=mgInk, anchor=north] at (0.65, 4.68) {Pixel $x$};
+  \node[font=\fontsize{6}{6.8}\selectfont\sffamily, text=mgGray, anchor=north] at (0.65, 4.35) {$512^2{\times}3$};
+
+  \mgCone{1.15}{4.95}{7.22}{2.42}{5.45}{6.75}{mgGray}
+  \node[font=\scriptsize\sffamily, text=mgInk] at (1.78, 6.10) {$\mathcal{E}_{\mathrm{VAE}}$};
+
+  % Noisy Latent z_T (neutral gray slab with crisp black noise dots)
+  \mgIsoTensor{2.45}{5.38}{1.10}{1.32}{0.66}{mgInk}{mgLight}
+  \foreach \nx/\ny in {2.65/5.65, 2.95/6.25, 3.25/5.85, 2.75/6.42, 3.35/6.38, 3.05/5.58, 2.60/6.02, 3.38/6.05}{
+    \fill[mgGray] (\nx,\ny) circle (0.036);
+  }
+  \node[font=\scriptsize\bfseries\sffamily, text=mgInk, anchor=north] at (3.08, 5.20) {Latent $z_T$};
+  \node[font=\fontsize{6}{6.8}\selectfont\sffamily, text=mgGray, anchor=north] at (3.08, 4.88) {$64^2{\times}4$};
+
+  \draw[-{Stealth[length=4pt,width=2.8pt]}, mgInk, line width=0.85pt] (3.92, 6.10) -- (4.65, 6.10);
+
+  % 2.5D U-Net Backbone: Outer Encoder & Decoder are RESTRAINED GRAYSCALE;
+  % ONLY the Cross-Attention Core is SPOTLIGHTED in Royal Blue!
+  \mgIsoTensor{4.72}{4.82}{0.46}{2.48}{0.52}{mgInk}{mgLight}
+  \mgIsoTensor{5.68}{5.16}{0.54}{1.82}{0.68}{mgInk}{mgMid}
+
+  % SPOTLIGHTED Cross-Attention Middle Slabs (Royal Blue!)
+  \mgIsoTensor{6.86}{5.48}{0.70}{1.20}{0.86}{mgSpot}{mgSpotPale}
+  \mgIsoTensor{8.34}{5.62}{0.88}{0.94}{0.98}{mgSpot}{mgSpotFill}
+  \node[font=\fontsize{6.2}{7}\selectfont\bfseries\sffamily, text=mgSpot] at (8.78, 6.08) {X-Attn};
+  \mgIsoTensor{10.06}{5.48}{0.70}{1.20}{0.86}{mgSpot}{mgSpotPale}
+
+  % Outer Decoder Slabs (restrained grayscale again!)
+  \mgIsoTensor{11.50}{5.16}{0.54}{1.82}{0.68}{mgInk}{mgMid}
+  \mgIsoTensor{12.66}{4.82}{0.46}{2.48}{0.52}{mgInk}{mgLight}
+
+  \foreach \ax/\bx in {5.44/5.64, 6.56/6.82, 8.00/8.30, 9.72/10.02, 11.20/11.46, 12.38/12.62}{
+    \draw[-{Stealth[length=3.2pt,width=2.3pt]}, mgInk, line width=0.7pt] (\ax, 6.10) -- (\bx, 6.10);
+  }
+
+  % Minimalist Skip-Connection Arcs (thin gray dashed hairlines)
+  \draw[-{Stealth[length=3.5pt,width=2.5pt]}, mgGray, densely dashed, line width=0.65pt]
+    (5.05, 7.55) .. controls (7.10, 8.65) and (10.95, 8.65) .. (12.98, 7.55);
+  \draw[-{Stealth[length=3.5pt,width=2.5pt]}, mgGray, densely dashed, line width=0.6pt]
+    (6.08, 7.28) .. controls (7.65, 8.12) and (10.25, 8.12) .. (11.86, 7.28);
+  \node[font=\scriptsize\sffamily, text=mgGray, fill=white, inner xsep=3pt] at (9.00, 8.42) {skip connections};
+
+  % Denoised Latent z_0 -> VAE Decoder -> Output x_hat
+  \draw[-{Stealth[length=4pt,width=2.8pt]}, mgInk, line width=0.85pt] (13.42, 6.10) -- (14.12, 6.10);
+  \mgIsoTensor{14.18}{5.38}{1.10}{1.32}{0.66}{mgInk}{mgLight}
+  \node[font=\scriptsize\bfseries\sffamily, text=mgInk] at (14.73, 6.04) {$z_0$};
+  \node[font=\fontsize{6}{6.8}\selectfont\sffamily, text=mgGray, anchor=north] at (14.78, 5.20) {denoised};
+
+  % Reverse DDIM Loop (crisp thin ink line!)
+  \draw[-{Stealth[length=4pt,width=2.8pt]}, mgInk, densely dashed, line width=0.75pt, rounded corners=4pt]
+    (14.73, 7.02) -- (14.73, 9.05) -- (3.00, 9.05) -- (3.00, 7.02);
+  \node[font=\scriptsize\sffamily, text=mgInk, fill=white, inner xsep=4pt] at (9.00, 9.05)
+    {reverse denoising steps $t = T \to 0$};
+
+  \mgCone{15.62}{5.45}{6.75}{17.02}{4.88}{7.28}{mgGray}
+  \node[font=\scriptsize\sffamily, text=mgInk] at (16.32, 6.10) {$\mathcal{D}_{\mathrm{VAE}}$};
+
+  \mgIsoTensor{17.08}{4.82}{1.52}{2.46}{0.48}{mgInk}{white}
+  % Clean minimal geometric motif inside generated image (pure gray + 1 blue facet!)
+  \fill[mgSpotFill] (17.42, 5.32) -- (17.88, 6.72) -- (18.28, 5.62) -- cycle;
+  \draw[mgSpot, line width=0.65pt] (17.42, 5.32) -- (17.88, 6.72) -- (18.28, 5.62) -- cycle;
+  \draw[mgInk, line width=0.55pt] (17.88, 6.72) -- (17.82, 5.15) -- (18.28, 5.62);
+  \node[font=\scriptsize\bfseries\sffamily, text=mgInk, anchor=north] at (17.92, 4.65) {Output $\hat{x}$};
+
+  % ============================================================================
+  % 2. SPOTLIGHTED FOCUS PATHWAY (BOTTOM): CROSS-ATTENTION + CFG (ROYAL BLUE!)
+  % ============================================================================
+  % Subtle hairline divider separating backbone & conditioning math (NO pastel cards!)
+  \draw[mgMid, line width=0.5pt] (0.20, 3.65) -- (18.95, 3.65);
+
+  % Left: Timestep sinusoidal embedding (routed cleanly at x = 3.92, ZERO crossing with Text Prompt!)
+  \node[font=\scriptsize\bfseries\sffamily, text=mgInk, anchor=west] at (0.35, 3.22) {Timestep $t$ (sinusoidal)};
+  \draw[mgInk, line width=0.75pt] plot[domain=0.45:3.25, samples=40] (\x, {2.12 + 0.30*sin(340*\x)});
+  \draw[-{Stealth[length=3.5pt,width=2.5pt]}, mgGray, line width=0.75pt, rounded corners=3pt]
+    (3.35, 2.12) -- (3.92, 2.12) -- (3.92, 4.12) -| (4.95, 4.76);
+
+  % Center: SPOTLIGHTED Text Conditioning & Cross-Attention Injection (clean single dashed cone!)
+  \fill[mgSpot, fill opacity=0.07] (6.45, 2.75) -- (6.88, 5.44) -- (10.75, 5.44) -- (9.85, 2.75) -- cycle;
+  \draw[mgSpot!70, densely dashed, line width=0.55pt] (6.45, 2.75) -- (6.88, 5.44) (9.85, 2.75) -- (10.75, 5.44);
+  \node[font=\scriptsize\bfseries\sffamily, text=mgSpot, fill=white, inner xsep=3pt] at (8.55, 4.18)
+    {Cross-Attention ($Q$: latent, $K,V$: text)};
+
+  \node[font=\scriptsize\bfseries\sffamily, text=mgSpot, anchor=west] at (4.45, 3.22) {Text Prompt $c$};
+  \foreach \k/\tok in {0/glass, 1/prism, 2/sketch, 3/EOS}{
+    \draw[mgSpot, fill=mgSpotPale, line width=0.6pt] (4.45+\k*1.02, 2.12) rectangle (5.42+\k*1.02, 2.62);
+    \node[font=\fontsize{6.2}{7}\selectfont\sffamily, text=mgSpot] at (4.93+\k*1.02, 2.37) {\tok};
+  }
+  \draw[mgSpot, fill=mgSpotFill, line width=0.75pt] (8.72, 2.08) rectangle (10.22, 2.66);
+  \node[font=\scriptsize\bfseries\sffamily, text=mgSpot] at (9.47, 2.37) {CLIP $\tau_\theta$};
+  \draw[-{Stealth[length=3.5pt,width=2.5pt]}, mgSpot, line width=0.75pt] (8.52, 2.37) -- (8.70, 2.37);
+
+  % Right: SPOTLIGHTED CFG Vector Extrapolation Geometry (pure white, clean lines!)
+  \node[font=\scriptsize\bfseries\sffamily, text=mgSpot, anchor=west] at (11.55, 3.22) {Classifier-Free Guidance ($s > 1$)};
+  \begin{scope}[shift={(11.95, 1.55)}]
+    \fill[mgInk] (0,0) circle (0.05);
+    \draw[-{Stealth[length=3.8pt,width=2.7pt]}, mgGray, line width=0.9pt] (0,0) -- (2.25, 0.35)
+      node[below, font=\fontsize{6.2}{7}\selectfont\sffamily, text=mgGray] {$\epsilon_\theta(\emptyset)$};
+    \draw[-{Stealth[length=3.8pt,width=2.7pt]}, mgInk, line width=0.95pt] (0,0) -- (1.88, 1.02)
+      node[pos=0.56, below right=-1pt, font=\fontsize{6.2}{7}\selectfont\sffamily, text=mgInk] {$\epsilon_\theta(c)$};
+    \draw[-{Stealth[length=4pt,width=2.9pt]}, mgSpot, line width=1.15pt] (2.25, 0.35) -- (1.65, 1.48);
+    \draw[-{Stealth[length=4pt,width=2.9pt]}, mgSpot, line width=1.05pt, densely dashed] (0,0) -- (1.65, 1.48)
+      node[right=3pt, font=\fontsize{6.4}{7.2}\selectfont\bfseries\sffamily, text=mgSpot] {$\hat{\epsilon}_{\mathrm{CFG}}$};
+  \end{scope}
+  \node[font=\scriptsize\sffamily, text=mgInk, align=left, anchor=west] at (15.15, 2.25)
+    {$\hat{\epsilon} = \epsilon_\theta(\emptyset)$\\$\quad +\, \textcolor{mgSpot}{s\big(\epsilon_\theta(c) - \epsilon_\theta(\emptyset)\big)}$};
+
+\end{tikzpicture}
+\end{document}
