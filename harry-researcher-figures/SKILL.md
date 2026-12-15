@@ -80,9 +80,9 @@ Compose the standalone `.tex` file by importing `hr_tokens.tex` (optionally swit
 - `hr_styles.tex` — 5 authentic pure-white human-researcher styles: `ieee-tikz-serif`, `ml-illustrator-sans` (`\ilBlockArrowH`/`V`, `\ilTrapezoid`), `monograph-pure-ink` (`\moDimH`, `\moLeader`), `minimal-gray-spotlight` (`\mgIsoTensor`, `\mgCone`), and `control-vlsi-schematic` (`\cvSum`, `\cvDelay`, `\cvBusTick`, `\cvMux`).
 
 ### Stage 5 — Closed-Loop Compile, Preflight & Visual Critique
-Run the automated preflight script:
+Run the automated preflight script located at `scripts/compile_and_preflight.py` inside this skill's directory (it automatically sets `TEXINPUTS` to this skill's `primitives/` folder, so it works from any workspace):
 ```bash
-python3 harry-researcher-figures/scripts/compile_and_preflight.py path/to/diagram.tex --target-width-in 7.0
+python3 <skill-dir>/scripts/compile_and_preflight.py path/to/diagram.tex --target-width-in 7.0
 ```
 Then **inspect both the color PNG and the grayscale PNG directly** against [references/critique-checklist.md](references/critique-checklist.md):
 - Zero text collisions, arrow crossings over labels, or clipped margins.
